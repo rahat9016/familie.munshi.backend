@@ -1,10 +1,13 @@
 package com.familiemunshi.http.controllers;
 
+import com.familiemunshi.http.dtos.requests.AssignRoleDepartmentsRequest;
 import com.familiemunshi.http.dtos.requests.AssignRolePermissionsRequest;
 import com.familiemunshi.http.dtos.requests.CreateRoleRequest;
 import com.familiemunshi.http.dtos.responses.*;
 import com.familiemunshi.service.PermissionService;
+import com.familiemunshi.service.RoleDepartmentService;
 import com.familiemunshi.service.RoleService;
+import com.familiemunshi.service.entities.RoleDepartments;
 import com.familiemunshi.service.entities.Role;
 import com.familiemunshi.service.entities.RolePermissions;
 import com.familiemunshi.service.filters.FindAllRolesFilter;
@@ -38,7 +41,8 @@ import static com.familiemunshi.common.utils.Constants.*;
 @AllArgsConstructor
 public class SystemRoleController {
     private final RoleService roleService;
-    private final PermissionService permissionService;;
+    private final PermissionService permissionService;
+    private final RoleDepartmentService roleDepartmentService;
 
     @PostMapping(consumes = "application/json")
     public ResponseEntity<SuccessResponse<RoleResponse>> createRole(@Valid @RequestBody CreateRoleRequest request) {
@@ -155,5 +159,45 @@ public class SystemRoleController {
                         response
                 )
         );
+    }
+
+    @PutMapping(value = ID + DEPARTMENTS, consumes = "application/json")
+    @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'ROLE_PERMISSION_MANAGE')")
+    @Operation(
+            summary = "Set which departments a platform role covers",
+            description = "allDepartments=true: every department, including future ones. "
+                    + "allDepartments=false: only departmentIds. Replaces the previous set.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Role departments saved"),
+                    @ApiResponse(responseCode = "400", description = "Invalid body or built-in system role"),
+                    @ApiResponse(responseCode = "401", description = "Authentication required"),
+                    @ApiResponse(responseCode = "403", description = "ROLE_PERMISSION_MANAGE permission required"),
+                    @ApiResponse(responseCode = "404", description = "Role or department not found")
+            }
+    )
+    public ResponseEntity<SuccessResponse<RoleDepartmentsResponse>> assignRoleDepartments(
+            Authentication authentication,
+            @PathVariable("id") UUID roleId,
+            @Valid @RequestBody AssignRoleDepartmentsRequest request) {
+
+        UUID userId = UUID.fromString(authentication.getName());
+        RoleDepartments saved = roleDepartmentService.assignRoleDepartments(
+                userId, roleId, request.getAllDepartments(), request.getDepartmentIds());
+        return ResponseEntity.ok(SuccessResponse.of(
+                "Role departments saved successfully", RoleDepartmentsResponse.from(saved)));
+    }
+
+    @GetMapping(ID + DEPARTMENTS)
+    @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'ROLE_READ')")
+    @Operation(summary = "Get departments a platform role covers", responses = {
+            @ApiResponse(responseCode = "200", description = "Role departments retrieved"),
+            @ApiResponse(responseCode = "403", description = "ROLE_READ permission required"),
+            @ApiResponse(responseCode = "404", description = "Role not found")
+    })
+    public ResponseEntity<SuccessResponse<RoleDepartmentsResponse>> getRoleDepartments(
+            @PathVariable("id") UUID roleId) {
+
+        return ResponseEntity.ok(SuccessResponse.of("Role departments retrieved successfully",
+                RoleDepartmentsResponse.from(roleDepartmentService.getRoleDepartments(roleId))));
     }
 }

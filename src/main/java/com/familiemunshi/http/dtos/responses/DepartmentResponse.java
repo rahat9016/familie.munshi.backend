@@ -14,7 +14,7 @@ public class DepartmentResponse {
     private final String name;
     private final long numberOfStyles;
     private final boolean isActive;
-    private final List<String> categories; // category names only
+    private final List<String> categories;
     private final Instant createdAt;
     private final Instant updatedAt;
 

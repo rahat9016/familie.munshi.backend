@@ -7,6 +7,7 @@ import com.familiemunshi.jpa.repositories.CategoryRepository;
 import com.familiemunshi.jpa.repositories.DepartmentRepository;
 import com.familiemunshi.mapper.CategoryMapper;
 import com.familiemunshi.service.entities.Category;
+import com.familiemunshi.service.entities.DepartmentAccess;
 import com.familiemunshi.service.exceptions.CategoryAlreadyExistsException;
 import com.familiemunshi.service.exceptions.CategoryNotFoundException;
 import com.familiemunshi.service.exceptions.DepartmentNotFoundException;
@@ -20,9 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.familiemunshi.service.enums.PermissionCode.*;
 
 @Service
 @Transactional
@@ -31,12 +35,17 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final DepartmentRepository departmentRepository;
+    private final DepartmentAccessService accessService;
 
     // ------------------------------------------------------------------ CRUD
 
-    public Category createCategory(Category category) {
-        ensureDepartmentExists(category.departmentId());
-        if (categoryRepository.existsByDepartmentIdAndNameIgnoreCase(category.departmentId(), category.name())) {
+    public Category createCategory(DepartmentAccess access, Category category) {
+        UUID departmentId = category.departmentId();
+        accessService.require(access, departmentId, CATEGORY_CREATE,
+                () -> new DepartmentNotFoundException(departmentId));
+        ensureDepartmentExists(departmentId);
+
+        if (categoryRepository.existsByDepartmentIdAndNameIgnoreCase(departmentId, category.name())) {
             throw new CategoryAlreadyExistsException(category.name());
         }
         CategoryDao saved = categoryRepository.saveAndFlush(CategoryMapper.toDao(category));
@@ -44,21 +53,37 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Category> getAllCategoriesByFilter(FindAllCategoriesFilter filter, Pageable pageable) {
-        return categoryRepository.findAllByFilters(
-                        Util.toSearchPattern(filter.getSearch()),
-                        filter.getDepartmentId(),
-                        filter.getIsActive(),
-                        pageable)
+    public Page<Category> getAllCategoriesByFilter(DepartmentAccess access,
+                                                   FindAllCategoriesFilter filter,
+                                                   Pageable pageable) {
+        String pattern = Util.toSearchPattern(filter.getSearch());
+        UUID departmentId = filter.getDepartmentId();
+
+        if (!access.hasEverywhere(CATEGORY_LIST_VIEW)) {
+            Set<UUID> ids = access.departmentsWith(CATEGORY_LIST_VIEW);
+
+            if (departmentId != null && !ids.contains(departmentId)) {
+                return Page.empty(pageable);
+            }
+            if (departmentId == null) {
+                if (ids.isEmpty()) return Page.empty(pageable);
+                return categoryRepository.findAllByFiltersInDepartments(
+                                pattern, null, filter.getIsActive(), ids, pageable)
+                        .map(CategoryMapper::toEntity);
+            }
+        }
+        return categoryRepository.findAllByFilters(pattern, departmentId, filter.getIsActive(), pageable)
                 .map(CategoryMapper::toEntity);
     }
 
     @Transactional(readOnly = true)
-    public Category getCategoryById(UUID id) {
-        return CategoryMapper.toEntity(findCategoryDao(id));
+    public Category getCategoryById(DepartmentAccess access, UUID id) {
+        CategoryDao dao = findCategoryDao(id);
+        accessService.require(access, dao.getDepartmentId(), CATEGORY_VIEW,
+                () -> new CategoryNotFoundException(id));
+        return CategoryMapper.toEntity(dao);
     }
 
-    /** One query for all given departments, grouped by departmentId (avoids N+1). */
     @Transactional(readOnly = true)
     public Map<UUID, List<Category>> getCategoriesByDepartmentIds(Collection<UUID> departmentIds) {
         if (departmentIds.isEmpty()) return Map.of();
@@ -67,12 +92,18 @@ public class CategoryService {
                 .collect(Collectors.groupingBy(Category::departmentId));
     }
 
-    public Category updateCategory(UUID id, UpdateCategoryRequest r) {
+    public Category updateCategory(DepartmentAccess access, UUID id, UpdateCategoryRequest r) {
         CategoryDao dao = findCategoryDao(id);
+        accessService.require(access, dao.getDepartmentId(), CATEGORY_UPDATE,
+                () -> new CategoryNotFoundException(id));
 
         UUID targetDepartmentId = r.getDepartmentId() != null ? r.getDepartmentId() : dao.getDepartmentId();
         boolean departmentChanged = !targetDepartmentId.equals(dao.getDepartmentId());
-        if (departmentChanged) ensureDepartmentExists(targetDepartmentId);
+        if (departmentChanged) {
+            accessService.require(access, targetDepartmentId, CATEGORY_UPDATE,
+                    () -> new DepartmentNotFoundException(targetDepartmentId));
+            ensureDepartmentExists(targetDepartmentId);
+        }
 
         String targetName = (r.getName() != null && !r.getName().isBlank())
                 ? r.getName().trim()
@@ -90,8 +121,11 @@ public class CategoryService {
         return CategoryMapper.toEntity(categoryRepository.saveAndFlush(dao));
     }
 
-    public void deleteCategory(UUID id) {
-        categoryRepository.delete(findCategoryDao(id));
+    public void deleteCategory(DepartmentAccess access, UUID id) {
+        CategoryDao dao = findCategoryDao(id);
+        accessService.require(access, dao.getDepartmentId(), CATEGORY_DELETE,
+                () -> new CategoryNotFoundException(id));
+        categoryRepository.delete(dao);
     }
 
     // -------------------------------------------------------- numberOfStyles
@@ -102,7 +136,7 @@ public class CategoryService {
         return 0L;
     }
 
-    /** Batch count for list endpoints (avoids N+1). TODO: single GROUP BY query on styles. */
+    /** TODO: single GROUP BY query on styles. */
     @Transactional(readOnly = true)
     public Map<UUID, Long> countStyles(Collection<UUID> categoryIds) {
         return categoryIds.stream().distinct().collect(Collectors.toMap(Function.identity(), id -> 0L));

@@ -37,4 +37,16 @@ public interface CategoryRepository extends JpaRepository<CategoryDao, UUID> {
             @Param("isActive") Boolean isActive,
             Pageable pageable
     );
+
+    @Query(
+            value = "SELECT c FROM CategoryDao c " + FILTER_WHERE + " AND c.departmentId IN :departmentIds",
+            countQuery = "SELECT COUNT(c) FROM CategoryDao c " + FILTER_WHERE + " AND c.departmentId IN :departmentIds"
+    )
+    Page<CategoryDao> findAllByFiltersInDepartments(
+            @Param("searchPattern") String searchPattern,
+            @Param("departmentId") UUID departmentId,
+            @Param("isActive") Boolean isActive,
+            @Param("departmentIds") Collection<UUID> departmentIds,
+            Pageable pageable
+    );
 }

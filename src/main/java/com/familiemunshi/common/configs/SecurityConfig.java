@@ -78,6 +78,8 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers( POST,API_BASE + SYSTEM + ROLES + "/*" + PERMISSIONS)
                         .authenticated()
+                        .requestMatchers(PUT, API_BASE + SYSTEM + ROLES + "/*" + DEPARTMENTS)
+                        .authenticated()
 
                         .requestMatchers(
                                 POST,

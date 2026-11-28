@@ -69,6 +69,19 @@ public class RoleDao {
     )
     private Set<PermissionDao> permissions = new HashSet<>();
 
+    @Builder.Default
+    @Column(name = "all_departments", nullable = false)
+    private Boolean allDepartments = true;
+
+    @Builder.Default
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "role_departments",
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "department_id")
+    )
+    private Set<DepartmentDao> departments = new HashSet<>();
+
 
     @PrePersist
     protected void onCreate() {

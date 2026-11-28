@@ -6,8 +6,10 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserPlatformRoleRepository  extends JpaRepository<UserPlatformRoleDao, UUID> {
@@ -66,6 +68,42 @@ public interface UserPlatformRoleRepository  extends JpaRepository<UserPlatformR
             """)
     List<String> findEffectivePermissionCodes(@Param("userId") UUID userId, @Param("scope") RoleScope scope);
 
+    @Query("""
+            SELECT DISTINCT permission.name
+            FROM UserPlatformRoleDao upr
+            JOIN upr.role role
+            JOIN role.permissions permission
+            WHERE upr.user.id = :userId
+              AND upr.user.isActive = true
+              AND role.isActive = true
+              AND role.scope = :scope
+              AND role.branch IS NULL
+              AND role.allDepartments = true
+              AND permission.name IN :permissionCodes
+            """)
+    Set<String> findAllDepartmentsPermissions(
+            @Param("userId") UUID userId,
+            @Param("scope") RoleScope scope,
+            @Param("permissionCodes") Collection<String> permissionCodes
+    );
 
-
+    @Query("""
+            SELECT DISTINCT department.id, permission.name
+            FROM UserPlatformRoleDao upr
+            JOIN upr.role role
+            JOIN role.permissions permission
+            JOIN role.departments department
+            WHERE upr.user.id = :userId
+              AND upr.user.isActive = true
+              AND role.isActive = true
+              AND role.scope = :scope
+              AND role.branch IS NULL
+              AND role.allDepartments = false
+              AND permission.name IN :permissionCodes
+            """)
+    List<Object[]> findDepartmentPermissions(
+            @Param("userId") UUID userId,
+            @Param("scope") RoleScope scope,
+            @Param("permissionCodes") Collection<String> permissionCodes
+    );
 }

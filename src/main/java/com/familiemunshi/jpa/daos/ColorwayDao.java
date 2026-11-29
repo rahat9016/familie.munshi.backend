@@ -6,7 +6,6 @@ import lombok.*;
 import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -83,15 +82,6 @@ public class ColorwayDao {
     @Builder.Default
     @Column(name = "actual_sms", nullable = false)
     private boolean actualSms = false;
-
-    @Column(name = "start_date")
-    private LocalDate startDate;
-
-    @Column(name = "end_date")
-    private LocalDate endDate;
-
-    @Column(name = "clearance_date")
-    private LocalDate clearanceDate;
 
     @Builder.Default
     @BatchSize(size = 50)

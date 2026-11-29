@@ -6,8 +6,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
-
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.NOT_REQUIRED;
 
 @Getter
@@ -121,31 +119,4 @@ public class UpdateColorwayRequest {
             example = "false"
     )
     private Boolean actualSms;
-
-    @Schema(
-            description = "Planning start date (ISO yyyy-MM-dd). Omit to keep current.",
-            requiredMode = NOT_REQUIRED,
-            type = "string",
-            format = "date",
-            example = "2026-12-01"
-    )
-    private LocalDate startDate;
-
-    @Schema(
-            description = "Planning end date (ISO yyyy-MM-dd). Must be on or after start date. Omit to keep current.",
-            requiredMode = NOT_REQUIRED,
-            type = "string",
-            format = "date",
-            example = "2027-03-31"
-    )
-    private LocalDate endDate;
-
-    @Schema(
-            description = "Clearance date (ISO yyyy-MM-dd). Must be on or after end date. Omit to keep current.",
-            requiredMode = NOT_REQUIRED,
-            type = "string",
-            format = "date",
-            example = "2027-05-15"
-    )
-    private LocalDate clearanceDate;
 }

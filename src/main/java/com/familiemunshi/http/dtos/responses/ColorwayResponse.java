@@ -4,7 +4,6 @@ import com.familiemunshi.service.entities.Colorway;
 import lombok.Getter;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,9 +25,6 @@ public class ColorwayResponse {
     private final boolean planSms;
     private final boolean plan3dSms;
     private final boolean actualSms;
-    private final LocalDate startDate;
-    private final LocalDate endDate;
-    private final LocalDate clearanceDate;
     private final int imageCount;
     private final List<ImageResponse> images;
     private final Instant createdAt;
@@ -53,9 +49,6 @@ public class ColorwayResponse {
         this.planSms = c.planSms();
         this.plan3dSms = c.plan3dSms();
         this.actualSms = c.actualSms();
-        this.startDate = c.startDate();
-        this.endDate = c.endDate();
-        this.clearanceDate = c.clearanceDate();
         this.imageCount = images.size();
         this.images = images;
         this.createdAt = c.createdAt();

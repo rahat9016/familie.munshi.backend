@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.With;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,9 +26,6 @@ public record Colorway(
         boolean planSms,
         boolean plan3dSms,
         boolean actualSms,
-        LocalDate startDate,
-        LocalDate endDate,
-        LocalDate clearanceDate,
         List<ColorwayImage> images,
         Instant createdAt,
         Instant updatedAt

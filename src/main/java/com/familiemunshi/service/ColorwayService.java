@@ -26,7 +26,6 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 
 import java.security.SecureRandom;
-import java.time.LocalDate;
 import java.util.*;
 
 @Slf4j
@@ -80,11 +79,6 @@ public class ColorwayService {
     public Colorway updateColorway(UUID id, UpdateColorwayRequest r) {
         ColorwayDao dao = findColorwayDao(id);
 
-        LocalDate start = r.getStartDate() != null ? r.getStartDate() : dao.getStartDate();
-        LocalDate end = r.getEndDate() != null ? r.getEndDate() : dao.getEndDate();
-        LocalDate clearance = r.getClearanceDate() != null ? r.getClearanceDate() : dao.getClearanceDate();
-        validateDates(start, end, clearance);
-
         if (hasText(r.getMarketingName())) dao.setMarketingName(r.getMarketingName().trim());
         if (hasText(r.getName())) dao.setName(r.getName().trim());
         if (r.getColorSpecification() != null) dao.setColorSpecification(r.getColorSpecification());
@@ -103,10 +97,6 @@ public class ColorwayService {
         if (r.getPlanSms() != null) dao.setPlanSms(r.getPlanSms());
         if (r.getPlan3dSms() != null) dao.setPlan3dSms(r.getPlan3dSms());
         if (r.getActualSms() != null) dao.setActualSms(r.getActualSms());
-
-        dao.setStartDate(start);
-        dao.setEndDate(end);
-        dao.setClearanceDate(clearance);
 
         return ColorwayMapper.toEntity(colorwayRepository.saveAndFlush(dao));
     }
@@ -194,15 +184,6 @@ public class ColorwayService {
             }
         }
         throw new IllegalStateException("Unable to generate unique colorway code");
-    }
-
-    private void validateDates(LocalDate start, LocalDate end, LocalDate clearance) {
-        if (start != null && end != null && end.isBefore(start)) {
-            throw new BadRequestException("End date cannot be before start date.");
-        }
-        if (end != null && clearance != null && clearance.isBefore(end)) {
-            throw new BadRequestException("Clearance date cannot be before end date.");
-        }
     }
 
     private void validateImages(List<MultipartFile> files, int existingCount) {

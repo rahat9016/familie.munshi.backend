@@ -22,6 +22,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -83,6 +84,71 @@ public class RoleService {
         );
 
         return roles.map(RoleMapper::toEntity);
+    }
+
+    @Transactional
+    public List<UserPlatformRole> replaceUserPlatformRoles(
+            UUID callerId,
+            UUID userId,
+            Set<UUID> newRoleIds
+    ) {
+        permissionAuthorizationService.requirePlatformPermission(callerId, "USER_ROLE_ASSIGN");
+
+        var userDao = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        if (!userDao.isActive()) {
+            throw new InvalidUserRoleAssignmentException("Cannot manage roles for an inactive user");
+        }
+
+        List<UserPlatformRoleDao> currentAssignments =
+                userPlatformRoleRepository.findByUser_Id(userId);
+
+        // block removal of system role assignments
+        for (UserPlatformRoleDao assignment : currentAssignments) {
+            if (Boolean.TRUE.equals(assignment.getRole().getIsSystem())
+                    && !newRoleIds.contains(assignment.getRole().getId())) {
+                throw new InvalidUserRoleAssignmentException(
+                        "Built-in system role assignments cannot be removed through this API"
+                );
+            }
+        }
+
+        Set<UUID> currentRoleIds = currentAssignments.stream()
+                .map(a -> a.getRole().getId())
+                .collect(Collectors.toSet());
+
+        // add roles not currently assigned
+        for (UUID roleId : newRoleIds) {
+            if (!currentRoleIds.contains(roleId)) {
+                RoleDao roleDao = roleRepository
+                        .findPlatformRoleByIdForUpdate(roleId, RoleScope.PLATFORM)
+                        .orElseThrow(() -> new RoleNotFoundException(roleId));
+
+                if (!Boolean.TRUE.equals(roleDao.getIsActive())) {
+                    throw new InvalidUserRoleAssignmentException("Cannot assign an inactive platform role");
+                }
+
+                requireRoleWithinCallerAccess(callerId, roleDao);
+
+                userPlatformRoleRepository.saveAndFlush(
+                        UserPlatformRoleDao.builder().user(userDao).role(roleDao).build()
+                );
+            }
+        }
+
+        // remove roles no longer in the set
+        for (UserPlatformRoleDao assignment : currentAssignments) {
+            if (!newRoleIds.contains(assignment.getRole().getId())) {
+                userPlatformRoleRepository.delete(assignment);
+            }
+        }
+
+        userPlatformRoleRepository.flush();
+
+        return userPlatformRoleRepository.findByUser_Id(userId).stream()
+                .map(a -> new UserPlatformRole(a.getUser().getId(), a.getRole().getId()))
+                .toList();
     }
 
     @Transactional
@@ -206,6 +272,18 @@ public class RoleService {
                     "You cannot manage assignments for a role beyond your own access"
             );
         }
+    }
+
+    public RolePermissions getRolePermissions(UUID roleId) {
+        RoleDao roleDao = roleRepository.findById(roleId)
+                .orElseThrow(() -> new RoleNotFoundException(roleId));
+
+        Set<String> permissionCodes = roleDao.getPermissions()
+                .stream()
+                .map(PermissionDao::getName)
+                .collect(Collectors.toSet());
+
+        return new RolePermissions(roleDao.getId(), permissionCodes);
     }
 
     @Transactional

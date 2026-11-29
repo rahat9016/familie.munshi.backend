@@ -187,6 +187,34 @@ public class SystemRoleController {
                 "Role departments saved successfully", RoleDepartmentsResponse.from(saved)));
     }
 
+    @GetMapping(ID + PERMISSIONS)
+    @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'ROLE_READ')")
+    @Operation(
+            summary = "Get permissions assigned to a platform role",
+            description = "Returns all permissions assigned to the role, grouped by module.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Role permissions retrieved successfully"),
+                    @ApiResponse(responseCode = "401", description = "Authentication required"),
+                    @ApiResponse(responseCode = "403", description = "ROLE_READ permission required"),
+                    @ApiResponse(responseCode = "404", description = "Role not found")
+            }
+    )
+    public ResponseEntity<SuccessResponse<RolePermissionsResponse>> getRolePermissions(
+            @PathVariable("id") UUID roleId
+    ) {
+        RolePermissions rolePermissions = roleService.getRolePermissions(roleId);
+
+        List<ModulePermissionTreeResponse> permissionTree =
+                permissionService.toModulePermissionTree(
+                        rolePermissions.permissionCodes().stream().toList()
+                );
+
+        return ResponseEntity.ok(SuccessResponse.of(
+                "Role permissions retrieved successfully",
+                new RolePermissionsResponse(rolePermissions.roleId(), permissionTree)
+        ));
+    }
+
     @GetMapping(ID + DEPARTMENTS)
     @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'ROLE_READ')")
     @Operation(summary = "Get departments a platform role covers", responses = {

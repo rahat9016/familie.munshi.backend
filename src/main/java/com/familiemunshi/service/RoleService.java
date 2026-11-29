@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -84,6 +85,19 @@ public class RoleService {
         );
 
         return roles.map(RoleMapper::toEntity);
+    }
+
+    @Transactional
+    public List<Role> getUserPlatformRoles(UUID userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
+
+        return userPlatformRoleRepository.findByUser_Id(userId).stream()
+                .map(UserPlatformRoleDao::getRole)
+                .map(RoleMapper::toEntity)
+                .sorted(Comparator.comparing(Role::name, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     @Transactional

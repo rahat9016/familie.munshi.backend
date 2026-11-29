@@ -2,6 +2,7 @@ package com.familiemunshi.http.controllers;
 
 import com.familiemunshi.http.dtos.requests.AssignUserPlatformRoleRequest;
 import com.familiemunshi.http.dtos.requests.PatchUserPlatformRolesRequest;
+import com.familiemunshi.http.dtos.responses.RoleResponse;
 import com.familiemunshi.http.dtos.responses.SuccessResponse;
 import com.familiemunshi.http.dtos.responses.UserPlatformRoleResponse;
 import com.familiemunshi.service.RoleService;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,6 +39,27 @@ import static com.familiemunshi.common.utils.Constants.*;
 public class SystemUserRoleController {
 
     private final RoleService roleService;
+
+    @GetMapping
+    @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'USER_READ')")
+    @Operation(
+            summary = "Get platform roles assigned to a user",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "User roles retrieved successfully"),
+                    @ApiResponse(responseCode = "401", description = "Authentication required"),
+                    @ApiResponse(responseCode = "403", description = "USER_READ permission required"),
+                    @ApiResponse(responseCode = "404", description = "User not found")
+            }
+    )
+    public ResponseEntity<SuccessResponse<List<RoleResponse>>> getUserPlatformRoles(
+            @PathVariable("userId") UUID userId
+    ) {
+        List<RoleResponse> roles = roleService.getUserPlatformRoles(userId).stream()
+                .map(RoleResponse::new)
+                .toList();
+
+        return ResponseEntity.ok(SuccessResponse.of("User roles retrieved successfully", roles));
+    }
 
     @PostMapping(consumes = "application/json")
     @PreAuthorize(

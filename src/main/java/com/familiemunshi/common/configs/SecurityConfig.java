@@ -58,6 +58,7 @@ public class SecurityConfig {
 
                         // =========== PUBLIC — landing / status page ===========
                         .requestMatchers(GET, "/", "/index.html", "/favicon.ico").permitAll()
+                        .requestMatchers(GET, "/actuator/health", "/actuator/health/**").permitAll()
 
                         // =========== PUBLIC — authentication ===========
                         .requestMatchers(POST, API_BASE + AUTH + "/login").permitAll()

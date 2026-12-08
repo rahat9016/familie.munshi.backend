@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface BranchRepository extends  JpaRepository<BranchDao, Long> {
+public interface BranchRepository extends  JpaRepository<BranchDao, UUID> {
     Optional<BranchDao> findByCode(String code);
     Optional<BranchDao> findById(UUID id);
     boolean existsByCode(String code);

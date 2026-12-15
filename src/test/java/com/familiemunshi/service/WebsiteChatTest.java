@@ -240,20 +240,32 @@ class WebsiteChatTest {
     }
 
     @Test
-    void bellRingsOncePerUnansweredBurst() {
+    void everyCustomerMessageNotifiesChatStaffInRealtime() throws Exception {
+        BlockingQueue<String> agentBell = subscribe("/user/queue/notifications", jwt(agent));
+        BlockingQueue<String> adminBell = subscribe("/user/queue/notifications", jwt(superAdmin));
+        BlockingQueue<String> branchBell = subscribe("/user/queue/notifications", jwt(branchStaff));
+
         StartedChat chat = start("10.0.0.1");
         ChatVisitor guest = new ChatVisitor(null, chat.chatToken());
         UUID id = chat.conversation().id();
-
         chatService.sendAsVisitor(id, guest, "still there?");
-        assertThat(chatNotifications(agent)).hasSize(1);
-        assertThat(chatNotifications(superAdmin)).isNotEmpty();
+        chatService.sendAsVisitor(id, guest, "hello?");
+
+        for (BlockingQueue<String> bell : List.of(agentBell, adminBell)) {
+            for (String text : List.of("Hi", "still there?", "hello?")) {
+                assertThat(next(bell)).contains("CHAT_MESSAGE", "New message from Anna", text, id.toString());
+            }
+        }
+
+        // Staff replies do not ring the staff bell
+        chatService.replyAsStaff(id, agent.getId(), "yes");
+        assertThat(agentBell.poll(300, TimeUnit.MILLISECONDS)).isNull();
+        assertThat(branchBell.poll(300, TimeUnit.MILLISECONDS)).isNull();
+
+        assertThat(chatNotifications(agent)).hasSize(3);
+        assertThat(chatNotifications(superAdmin)).hasSize(3);
         assertThat(chatNotifications(otherPlatformUser)).isEmpty();
         assertThat(chatNotifications(branchStaff)).isEmpty();
-
-        chatService.replyAsStaff(id, agent.getId(), "yes");
-        chatService.sendAsVisitor(id, guest, "great");
-        assertThat(chatNotifications(agent)).hasSize(2);
     }
 
     @Test
@@ -444,8 +456,12 @@ class WebsiteChatTest {
     }
 
     private BlockingQueue<String> subscribe(String[] auth) throws Exception {
+        return subscribe("/user/queue/chat", auth);
+    }
+
+    private BlockingQueue<String> subscribe(String destination, String[] auth) throws Exception {
         BlockingQueue<String> inbox = new LinkedBlockingQueue<>();
-        connect(auth).subscribe("/user/queue/chat", new StompFrameHandler() {
+        connect(auth).subscribe(destination, new StompFrameHandler() {
             @Override
             public Type getPayloadType(StompHeaders headers) {
                 return String.class;

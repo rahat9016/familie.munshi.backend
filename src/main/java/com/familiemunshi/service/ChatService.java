@@ -141,15 +141,9 @@ public class ChatService {
             throw new TooManyRequestsException("tooManyChatMessages");
         }
 
-        // Ring the bell once per unanswered burst; the messages themselves all arrive live.
-        boolean startsNewBurst = conversation.getLastSender() == ChatSenderType.STAFF
-                || conversation.getStatus() == ChatStatus.CLOSED;
-
         ChatMessage message = addMessage(
                 conversation, ChatSenderType.VISITOR, conversation.getUser(), conversation.getName(), body);
-        if (startsNewBurst) {
-            notifyStaff(conversation, message);
-        }
+        notifyStaff(conversation, message);
         return message;
     }
 

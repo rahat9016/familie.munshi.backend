@@ -10,7 +10,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@Schema(name = "StartChatRequest", description = "name and email are required for guests. "
+@Schema(name = "StartChatRequest", description = "Only message is required. Guests may add contact details. "
         + "For logged-in visitors name, email and phone are taken from the account and ignored here.")
 public class StartChatRequest {
 

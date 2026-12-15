@@ -1,6 +1,5 @@
 package com.familiemunshi.service;
 
-import com.familiemunshi.common.exceptions.BadRequestException;
 import com.familiemunshi.common.exceptions.TooManyRequestsException;
 import com.familiemunshi.common.utils.Util;
 import com.familiemunshi.jpa.daos.ChatConversationDao;
@@ -55,6 +54,7 @@ public class ChatService {
     static final int MAX_NEW_CHATS_PER_IP_PER_HOUR = 10;
     static final int MAX_VISITOR_MESSAGES_PER_MINUTE = 20;
 
+    private static final String GUEST_NAME = "Guest";
     private static final int MAX_IP_LENGTH = 45;
     private static final int MAX_USER_AGENT_LENGTH = 512;
     private static final int NOTIFICATION_PREVIEW_LENGTH = 150;
@@ -97,14 +97,12 @@ public class ChatService {
             conversation.setEmail(user.getEmail());
             conversation.setPhone(user.getPhone());
         } else {
-            if (isBlank(request.name()) || isBlank(request.email())) {
-                throw new BadRequestException("chatGuestDetailsRequired");
-            }
             chatToken = newChatToken();
             conversation.setGuestTokenHash(Util.sha256Hex(chatToken));
-            conversation.setName(request.name().trim());
-            conversation.setEmail(request.email().trim());
-            conversation.setPhone(isBlank(request.phone()) ? null : request.phone().trim());
+            String name = trimToNull(request.name());
+            conversation.setName(name == null ? GUEST_NAME : name);
+            conversation.setEmail(trimToNull(request.email()));
+            conversation.setPhone(trimToNull(request.phone()));
         }
 
         ChatConversationDao saved = conversationRepository.save(conversation);
@@ -303,8 +301,8 @@ public class ChatService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    private boolean isBlank(String value) {
-        return value == null || value.isBlank();
+    private String trimToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private String truncate(String value, int maxLength) {

@@ -271,8 +271,29 @@ class WebsiteChatTest {
     }
 
     @Test
+    void guestCanChatWithoutNameOrEmail() throws Exception {
+        for (String body : List.of(message("anonymous"),
+                "{\"name\":\" \",\"email\":\"\",\"phone\":\"\",\"message\":\"empty form fields\"}")) {
+            JsonNode started = call("POST", CHATS, null, body).data();
+            String id = started.at("/conversation/id").asString();
+            String[] guest = {"X-Chat-Token", started.at("/chatToken").asString()};
+
+            JsonNode chat = call("GET", STAFF_CHATS + "/" + id, jwt(agent), null).data();
+            assertThat(chat.at("/name").asString()).isEqualTo("Guest");
+            assertThat(chat.at("/email").isNull()).isTrue();
+            assertThat(chat.at("/phone").isNull()).isTrue();
+            assertThat(chat.at("/ipAddress").asString()).isNotBlank();
+
+            BlockingQueue<String> inbox = subscribe(guest);
+            assertThat(call("POST", STAFF_CHATS + "/" + id + "/messages", jwt(agent), message("Hello")).status)
+                    .isEqualTo(201);
+            assertThat(next(inbox)).contains("Hello");
+        }
+        assertThat(call("GET", STAFF_CHATS + "?search=guest", jwt(agent), null).data()).hasSize(2);
+    }
+
+    @Test
     void invalidInputIsRejected() throws Exception {
-        assertThat(call("POST", CHATS, null, "{\"message\":\"no contact details\"}").status).isEqualTo(400);
         assertThat(call("POST", CHATS, null,
                 "{\"name\":\"A\",\"email\":\"not-an-email\",\"message\":\"x\"}").status).isEqualTo(400);
         assertThat(call("POST", CHATS, null, guestBody(" ")).status).isEqualTo(400);

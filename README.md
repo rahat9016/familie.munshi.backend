@@ -290,7 +290,7 @@ Visitors chat with staff without logging in, or with their account. Chats are no
 | Staff | GET, POST | `/chat/staff/conversations/{id}/messages` |
 | Staff | PATCH | `/chat/staff/conversations/{id}/close` |
 
-Starting a chat as a guest returns a `chatToken` once. Guests send it as the `X-Chat-Token` header, both over REST and in the STOMP `CONNECT` frame; everyone else uses `Authorization`. Both sides subscribe to `/user/queue/chat` on `/ws`. Messages are sent over REST.
+Only `message` is required to start a chat; guests may add `name`, `email` and `phone`. Starting a chat as a guest returns a `chatToken` once. Guests send it as the `X-Chat-Token` header, both over REST and in the STOMP `CONNECT` frame; everyone else uses `Authorization`. Both sides subscribe to `/user/queue/chat` on `/ws`. Messages are sent over REST.
 
 The visitor's IP address and browser are stored when the chat starts and are only returned by the staff endpoints. Limits: 10 new chats per IP per hour, 20 visitor messages per chat per minute (HTTP 429).
 

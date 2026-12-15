@@ -44,7 +44,7 @@ public class ChatConversationDao {
     @Column(nullable = false, updatable = false, length = 250)
     private String name;
 
-    @Column(nullable = false, updatable = false)
+    @Column(updatable = false)
     private String email;
 
     @Column(updatable = false, length = 20)

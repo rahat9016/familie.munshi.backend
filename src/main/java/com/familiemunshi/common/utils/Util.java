@@ -2,6 +2,10 @@ package com.familiemunshi.common.utils;
 
 import org.springframework.security.crypto.bcrypt.BCrypt;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Locale;
 
 public class Util {
@@ -15,6 +19,15 @@ public class Util {
 
     public static String hashPassword(String password, String salt) {
         return BCrypt.hashpw(password, salt);
+    }
+
+    public static String sha256Hex(String value) {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 algorithm not available", exception);
+        }
     }
 
     public static boolean verifyPassword(

@@ -19,8 +19,9 @@ public interface NotificationRepository extends JpaRepository<NotificationDao, U
     /**
      * Who may see notification n. Evaluated on every read against the user's
      * CURRENT roles, so losing a branch role also hides its notifications.
-     * Must match UserBranchRoleRepository.findNotificationRecipientIds, which
-     * answers the same question for the realtime push.
+     * Must match UserBranchRoleRepository.findNotificationRecipientIds and
+     * UserPlatformRoleRepository.findUserIdsWithPermission, which answer the
+     * same question for the realtime push.
      */
     String VISIBLE_TO_USER = """
             (
@@ -39,6 +40,22 @@ public interface NotificationRepository extends JpaRepository<NotificationDao, U
                       AND role.scope = com.familiemunshi.service.enums.RoleScope.BRANCH
                       AND role.branch.id = ubr.branch.id
                       AND (n.requiredPermission IS NULL OR permission.name = n.requiredPermission)
+                )
+                OR (
+                    n.branch.id IS NULL
+                    AND n.recipient.id IS NULL
+                    AND EXISTS (
+                        SELECT 1
+                        FROM UserPlatformRoleDao upr
+                        JOIN upr.role platformRole
+                        JOIN platformRole.permissions platformPermission
+                        WHERE upr.user.id = :userId
+                          AND upr.user.isActive = true
+                          AND platformRole.isActive = true
+                          AND platformRole.scope = com.familiemunshi.service.enums.RoleScope.PLATFORM
+                          AND platformRole.branch IS NULL
+                          AND platformPermission.name = n.requiredPermission
+                    )
                 )
             )
             """;

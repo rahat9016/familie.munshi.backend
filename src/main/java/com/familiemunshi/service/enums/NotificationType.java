@@ -6,8 +6,8 @@ import lombok.Getter;
  * Every kind of notification. To add one, add a constant here and call
  * NotificationService from the service where the event happens.
  *
- * requiredPermission limits which staff of a branch receive a branch
- * notification; null means everyone with an active role in the branch.
+ * requiredPermission limits which staff receive a branch or platform staff
+ * notification; for a branch, null means everyone with an active role in it.
  */
 @Getter
 public enum NotificationType {
@@ -16,6 +16,7 @@ public enum NotificationType {
     ORDER_CANCELLED(NotificationCategory.ORDER, PermissionCode.ORDER_READ),
 
     MESSAGE_RECEIVED(NotificationCategory.MESSAGE, null),
+    CHAT_MESSAGE(NotificationCategory.MESSAGE, PermissionCode.CHAT_READ),
 
     BRANCH_CREATED(NotificationCategory.BRANCH, null),
 

@@ -41,7 +41,7 @@ public class SecurityConfig {
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH"));
         configuration.setAllowCredentials(true);
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", CHAT_TOKEN_HEADER));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
@@ -157,6 +157,14 @@ public class SecurityConfig {
                         // =========== NOTIFICATIONS ===========
                         // Each user only reaches notifications visible to them (see NotificationRepository)
                         .requestMatchers(API_BASE + NOTIFICATIONS, API_BASE + NOTIFICATIONS + "/**").authenticated()
+
+                        // =========== WEBSITE CHAT ===========
+                        .requestMatchers(API_BASE + CHAT + STAFF + "/**").authenticated()
+                        .requestMatchers(GET, API_BASE + CHAT + CONVERSATIONS + "/mine").authenticated()
+                        // Public: guests chat without login; ChatService checks the chat token or account
+                        .requestMatchers(POST, API_BASE + CHAT + CONVERSATIONS).permitAll()
+                        .requestMatchers(GET, API_BASE + CHAT + CONVERSATIONS + "/**").permitAll()
+                        .requestMatchers(POST, API_BASE + CHAT + CONVERSATIONS + "/*" + MESSAGES).permitAll()
 
                         // =========== PUBLIC — read-only branch browsing ===========
                         .requestMatchers(GET, API_BASE + BRANCHES)

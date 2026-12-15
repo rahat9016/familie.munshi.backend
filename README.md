@@ -245,6 +245,7 @@ Access tokens expire after **15 minutes**; refresh tokens expire after **7 days*
 | --- | --- |
 | `notifyBranch` | Staff with an active role in that branch (and the type's required permission, e.g. `ORDER_READ`), plus super admins |
 | `notifyUser` | That user, plus super admins |
+| `notifyPlatformStaff` | Users whose platform role holds the type's required permission, plus super admins |
 | `notifySuperAdmins` | Super admins only |
 
 Order notifications can only be sent with `notifyBranch`. Call it inside the transaction that saves the order; it is pushed after commit and discarded on rollback:
@@ -273,6 +274,25 @@ client.activate();
 ```
 
 The server closes a socket within about 30 seconds of its access token expiring or being logged out; the client then reconnects with a fresh token. Delivery is in-memory, so running several backend instances requires a shared broker.
+
+### Website chat
+
+Visitors chat with staff without logging in, or with their account. Chats are not tied to a branch: super admins receive all of them, and so does every user whose platform role holds `CHAT_READ`. Answering or closing a chat also requires `CHAT_REPLY`. Give these permissions to a role with `POST /system/roles/{id}/permissions`.
+
+| Side | Method | Path |
+| --- | --- | --- |
+| Visitor | POST | `/chat/conversations` |
+| Visitor (logged in) | GET | `/chat/conversations/mine` |
+| Visitor | GET | `/chat/conversations/{id}` |
+| Visitor | GET, POST | `/chat/conversations/{id}/messages` |
+| Staff | GET | `/chat/staff/conversations` |
+| Staff | GET | `/chat/staff/conversations/{id}` |
+| Staff | GET, POST | `/chat/staff/conversations/{id}/messages` |
+| Staff | PATCH | `/chat/staff/conversations/{id}/close` |
+
+Starting a chat as a guest returns a `chatToken` once. Guests send it as the `X-Chat-Token` header, both over REST and in the STOMP `CONNECT` frame; everyone else uses `Authorization`. Both sides subscribe to `/user/queue/chat` on `/ws`. Messages are sent over REST.
+
+The visitor's IP address and browser are stored when the chat starts and are only returned by the staff endpoints. Limits: 10 new chats per IP per hour, 20 visitor messages per chat per minute (HTTP 429).
 
 ## Build and Test
 

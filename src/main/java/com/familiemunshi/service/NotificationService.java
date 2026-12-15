@@ -101,6 +101,31 @@ public class NotificationService {
         return saveAndPush(notification, List.of(recipientId));
     }
 
+    /**
+     * Notifies everyone whose platform role holds the type's required
+     * permission, in any branch. Super admins are always included.
+     */
+    public Notification notifyPlatformStaff(
+            NotificationType type,
+            String title,
+            String body,
+            UUID referenceId
+    ) {
+        requireNotBranchOnly(type);
+        if (type.getRequiredPermission() == null) {
+            throw new IllegalArgumentException(type + " has no required permission");
+        }
+        String requiredPermission = type.getRequiredPermission().getCode();
+
+        NotificationDao notification = newNotification(type, title, body, referenceId);
+        notification.setRequiredPermission(requiredPermission);
+
+        return saveAndPush(
+                notification,
+                userPlatformRoleRepository.findUserIdsWithPermission(requiredPermission)
+        );
+    }
+
     /** Notifies super admins only. */
     public Notification notifySuperAdmins(
             NotificationType type,

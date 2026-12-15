@@ -66,6 +66,20 @@ public interface UserPlatformRoleRepository  extends JpaRepository<UserPlatformR
             """)
     List<UUID> findSuperAdminIds();
 
+    // Same rule as the platform part of NotificationRepository.VISIBLE_TO_USER
+    @Query("""
+            SELECT DISTINCT upr.user.id
+            FROM UserPlatformRoleDao upr
+            JOIN upr.role role
+            JOIN role.permissions permission
+            WHERE upr.user.isActive = true
+              AND role.isActive = true
+              AND role.scope = com.familiemunshi.service.enums.RoleScope.PLATFORM
+              AND role.branch IS NULL
+              AND permission.name = :permissionCode
+            """)
+    List<UUID> findUserIdsWithPermission(@Param("permissionCode") String permissionCode);
+
     @Query("""
                 SELECT DISTINCT role.name
                 FROM UserPlatformRoleDao upr

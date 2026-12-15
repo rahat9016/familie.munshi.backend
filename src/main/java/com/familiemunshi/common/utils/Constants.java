@@ -66,6 +66,14 @@ public class Constants {
     public static final String WEBSOCKET = "/ws";
     public static final String NOTIFICATION_QUEUE = "/queue/notifications";
 
+    // CHAT
+    public static final String CHAT = "/chat";
+    public static final String STAFF = "/staff";
+    public static final String CONVERSATIONS = "/conversations";
+    public static final String MESSAGES = "/messages";
+    public static final String CHAT_QUEUE = "/queue/chat";
+    public static final String CHAT_TOKEN_HEADER = "X-Chat-Token";
+
     // Swagger & Actuator
     public static final String SWAGGER_UI = "/swagger-ui/**";
     public static final String API_DOCS = "/v3/api-docs/**";

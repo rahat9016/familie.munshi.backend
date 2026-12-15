@@ -97,7 +97,11 @@ public enum PermissionCode {
     ORDER_CREATE("ORDER_CREATE", "ORDER", "Create orders"),
     ORDER_READ("ORDER_READ", "ORDER", "View orders"),
     ORDER_UPDATE("ORDER_UPDATE", "ORDER", "Update orders"),
-    ORDER_CANCEL("ORDER_CANCEL", "ORDER", "Cancel orders");
+    ORDER_CANCEL("ORDER_CANCEL", "ORDER", "Cancel orders"),
+
+    // WEBSITE CHAT
+    CHAT_READ("CHAT_READ", "CHAT", "View website chats"),
+    CHAT_REPLY("CHAT_REPLY", "CHAT", "Reply to and close website chats");
 
     private final String code;
     private final String module;

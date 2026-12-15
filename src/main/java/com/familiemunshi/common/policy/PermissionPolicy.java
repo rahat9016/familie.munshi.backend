@@ -79,7 +79,11 @@ public final class PermissionPolicy {
                     PermissionCode.USER_ROLE_MANAGE,
 
                     PermissionCode.USER_ROLE_ASSIGN,
-                    PermissionCode.USER_ROLE_REMOVE
+                    PermissionCode.USER_ROLE_REMOVE,
+
+                    // WEBSITE CHAT
+                    PermissionCode.CHAT_READ,
+                    PermissionCode.CHAT_REPLY
             );
 
     // ========================================

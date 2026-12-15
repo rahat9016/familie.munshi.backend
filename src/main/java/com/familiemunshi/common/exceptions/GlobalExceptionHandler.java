@@ -137,6 +137,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
+    // 4.1 Rate Limit Exceeded -> 429
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ErrorResponse> handleTooManyRequests(
+            TooManyRequestsException ex, HttpServletRequest request, Locale locale) {
+
+        log.warn("Rate limit exceeded on {} '{}'", request.getMethod(), request.getRequestURI());
+
+        ErrorResponse response = ErrorResponse.of(
+                HttpStatus.TOO_MANY_REQUESTS.value(),
+                "TOO_MANY_REQUESTS",
+                errorUtils.resolveMessage(ex.getMessageKey(), ex.getMessageParams(), locale)
+        );
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(response);
+    }
+
     // 5. Custom Business Rule Exceptions -> 400
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusinessException(

@@ -9,6 +9,7 @@ import com.familiemunshi.jpa.repositories.BranchRepository;
 import com.familiemunshi.mapper.BranchMapper;
 import com.familiemunshi.service.entities.Branch;
 import com.familiemunshi.service.entities.CreatedBranchResult;
+import com.familiemunshi.service.enums.NotificationType;
 import com.familiemunshi.service.exceptions.BranchNameAlreadyExistsException;
 import com.familiemunshi.service.exceptions.BranchNotFoundException;
 import com.familiemunshi.service.filters.FindAllBranchesFilter;
@@ -33,6 +34,7 @@ public class BranchService {
     private final BranchRepository branchRepository;
     private final FileStorageService fileStorageService;
     private final BranchAdminProvisioner branchAdminProvisioner;
+    private final NotificationService notificationService;
 
     // CREATE BRANCH
     public CreatedBranchResult createBranch(
@@ -76,6 +78,13 @@ public class BranchService {
         // CREATE ADMIN + ROLE + ASSIGNMENTS
         var admin = branchAdminProvisioner.provision(
                 savedBranch
+        );
+
+        notificationService.notifySuperAdmins(
+                NotificationType.BRANCH_CREATED,
+                "New branch created",
+                savedBranch.getName() + " (" + savedBranch.getCode() + ")",
+                savedBranch.getId()
         );
 
         return new CreatedBranchResult(

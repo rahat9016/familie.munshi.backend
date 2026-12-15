@@ -91,6 +91,25 @@ public interface UserBranchRoleRepository
     );
 
 
+    // GET BRANCH STAFF TO NOTIFY (same rule as NotificationRepository.VISIBLE_TO_USER)
+    @Query("""
+                SELECT DISTINCT ubr.user.id
+                FROM UserBranchRoleDao ubr
+                JOIN ubr.role role
+                LEFT JOIN role.permissions permission
+                WHERE ubr.branch.id = :branchId
+                  AND ubr.user.isActive = true
+                  AND ubr.branch.isActive = true
+                  AND role.isActive = true
+                  AND role.scope = com.familiemunshi.service.enums.RoleScope.BRANCH
+                  AND role.branch.id = ubr.branch.id
+                  AND (:requiredPermission IS NULL OR permission.name = :requiredPermission)
+            """)
+    List<UUID> findNotificationRecipientIds(
+            @Param("branchId") UUID branchId,
+            @Param("requiredPermission") String requiredPermission
+    );
+
     // GET USER'S AUTHORIZED ACTIVE BRANCHES
     @Query("""
                 SELECT DISTINCT branch

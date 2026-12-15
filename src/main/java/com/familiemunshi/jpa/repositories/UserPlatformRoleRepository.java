@@ -42,6 +42,31 @@ public interface UserPlatformRoleRepository  extends JpaRepository<UserPlatformR
 
 
     @Query("""
+            SELECT COUNT(upr) > 0
+            FROM UserPlatformRoleDao upr
+            JOIN upr.role role
+            WHERE upr.user.id = :userId
+              AND upr.user.isActive = true
+              AND role.isActive = true
+              AND role.isSystem = true
+              AND role.scope = com.familiemunshi.service.enums.RoleScope.PLATFORM
+              AND role.name = 'SYS_SUPER_ADMIN'
+            """)
+    boolean isSuperAdmin(@Param("userId") UUID userId);
+
+    @Query("""
+            SELECT DISTINCT upr.user.id
+            FROM UserPlatformRoleDao upr
+            JOIN upr.role role
+            WHERE upr.user.isActive = true
+              AND role.isActive = true
+              AND role.isSystem = true
+              AND role.scope = com.familiemunshi.service.enums.RoleScope.PLATFORM
+              AND role.name = 'SYS_SUPER_ADMIN'
+            """)
+    List<UUID> findSuperAdminIds();
+
+    @Query("""
                 SELECT DISTINCT role.name
                 FROM UserPlatformRoleDao upr
                 JOIN upr.role role

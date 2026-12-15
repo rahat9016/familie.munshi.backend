@@ -10,6 +10,7 @@ import com.familiemunshi.jpa.daos.*;
 import com.familiemunshi.jpa.repositories.*;
 import com.familiemunshi.mapper.UserMapper;
 import com.familiemunshi.service.entities.User;
+import com.familiemunshi.service.enums.NotificationType;
 import com.familiemunshi.service.enums.RoleScope;
 import com.familiemunshi.service.exceptions.*;
 import com.familiemunshi.service.filters.FindAllUsersFilter;
@@ -44,6 +45,7 @@ public class UserService {
     private final BranchRepository branchRepository;
     private final UserBranchRoleRepository userBranchRoleRepository;
     private final RoleService roleService;
+    private final NotificationService notificationService;
 
     @Transactional
     public User createUserWithRole(
@@ -175,6 +177,9 @@ public class UserService {
         // 10. SAVE USER
         UserDao savedUser = userRepository.saveAndFlush(userDao);
 
+        String notificationBody = savedUser.getFirstName() + " " + savedUser.getLastName()
+                + " joined as " + role.getName();
+
         // 11. ASSIGN ROLE
         if (role.getScope() == RoleScope.PLATFORM) {
 
@@ -185,6 +190,13 @@ public class UserService {
                             .build();
 
             userPlatformRoleRepository.saveAndFlush(assignment);
+
+            notificationService.notifySuperAdmins(
+                    NotificationType.USER_CREATED,
+                    "New user created",
+                    notificationBody,
+                    savedUser.getId()
+            );
 
         } else {
 
@@ -209,6 +221,14 @@ public class UserService {
                             .build();
 
             userBranchRoleRepository.saveAndFlush(assignment);
+
+            notificationService.notifyBranch(
+                    NotificationType.USER_CREATED,
+                    branchId,
+                    "New user created",
+                    notificationBody,
+                    savedUser.getId()
+            );
         }
 
         // 12. RETURN RESPONSE

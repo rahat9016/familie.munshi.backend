@@ -154,6 +154,10 @@ public class SecurityConfig {
                         .requestMatchers(PATCH, API_BASE + CATEGORIES + "/**").authenticated()
                         .requestMatchers(DELETE, API_BASE + CATEGORIES + "/**").authenticated()
 
+                        // =========== NOTIFICATIONS ===========
+                        // Each user only reaches notifications visible to them (see NotificationRepository)
+                        .requestMatchers(API_BASE + NOTIFICATIONS, API_BASE + NOTIFICATIONS + "/**").authenticated()
+
                         // =========== PUBLIC — read-only branch browsing ===========
                         .requestMatchers(GET, API_BASE + BRANCHES)
                         .authenticated().requestMatchers(GET, API_BASE + BRANCHES + "/**")

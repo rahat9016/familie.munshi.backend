@@ -192,6 +192,10 @@ All paths below are relative to `/api/v1`. Consult Swagger for current request f
 | GET | `/branches` | List branches; requires `BRANCH_READ` |
 | GET | `/branches/{id}` | Retrieve a branch; requires `BRANCH_READ` |
 | PATCH | `/branches/{id}` | Update a branch; requires `BRANCH_UPDATE` |
+| GET | `/notifications` | My notifications; filters `branchId`, `category`, `unreadOnly` |
+| GET | `/notifications/unread-count` | My unread count |
+| PATCH | `/notifications/{id}/read` | Mark one as read |
+| PATCH | `/notifications/read-all` | Mark all as read |
 
 Branch creation and update use `multipart/form-data`. Paginated list endpoints use one-based page numbers, default `page=1`, default `size=20`, and maximum `size=100`.
 
@@ -234,6 +238,41 @@ curl -X POST http://localhost:8080/api/v1/auth/refresh-token \
 ```
 
 Access tokens expire after **15 minutes**; refresh tokens expire after **7 days**. The refresh endpoint returns a new access token without rotating the refresh token.
+
+### Realtime notifications
+
+| Sent with | Received by |
+| --- | --- |
+| `notifyBranch` | Staff with an active role in that branch (and the type's required permission, e.g. `ORDER_READ`), plus super admins |
+| `notifyUser` | That user, plus super admins |
+| `notifySuperAdmins` | Super admins only |
+
+Order notifications can only be sent with `notifyBranch`. Call it inside the transaction that saves the order; it is pushed after commit and discarded on rollback:
+
+```java
+notificationService.notifyBranch(
+        NotificationType.ORDER_PLACED, branchId, "New order", "Order #1024", orderId);
+```
+
+Clients connect with STOMP over WebSocket at `/ws` and subscribe to `/user/queue/notifications`. Each message has the same shape as an item of `GET /notifications`.
+
+```js
+import { Client } from '@stomp/stompjs';
+
+const client = new Client({
+  brokerURL: 'ws://localhost:8080/ws',
+  beforeConnect: async () => {
+    client.connectHeaders = { Authorization: `Bearer ${await getFreshAccessToken()}` };
+  },
+  onConnect: () => {
+    client.subscribe('/user/queue/notifications', m => show(JSON.parse(m.body)));
+    // Also reload GET /notifications here: messages sent while offline are not replayed.
+  },
+});
+client.activate();
+```
+
+The server closes a socket within about 30 seconds of its access token expiring or being logged out; the client then reconnects with a fresh token. Delivery is in-memory, so running several backend instances requires a shared broker.
 
 ## Build and Test
 

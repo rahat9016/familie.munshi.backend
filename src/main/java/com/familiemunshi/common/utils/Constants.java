@@ -61,6 +61,11 @@ public class Constants {
     public static final String PRODUCT_CLASSIFICATION_LEVEL = "/{level}";
 
 
+    // NOTIFICATIONS
+    public static final String NOTIFICATIONS = "/notifications";
+    public static final String WEBSOCKET = "/ws";
+    public static final String NOTIFICATION_QUEUE = "/queue/notifications";
+
     // Swagger & Actuator
     public static final String SWAGGER_UI = "/swagger-ui/**";
     public static final String API_DOCS = "/v3/api-docs/**";

@@ -16,6 +16,9 @@ class ReportApiTest extends PlmApiTestBase {
 
     @BeforeEach
     void setUp() {
+        // Reports count teamwear AND shop orders; other tests in the shared
+        // container (ShopOrderApiTest) leave shop orders behind.
+        jdbcTemplate.update("DELETE FROM shop_orders");
         jdbcTemplate.update("DELETE FROM teamwear_orders");
         jdbcTemplate.update("DELETE FROM styles");
         admin = token(platformUser("REPORT_VIEW", "STYLE_VIEW", "STYLE_CREATE", "STYLE_UPDATE"));

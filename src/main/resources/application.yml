@@ -6,8 +6,8 @@ spring:
   servlet:
     multipart:
       enabled: true
-      max-file-size: 10MB
-      max-request-size: 50MB
+      max-file-size: 50MB
+      max-request-size: 60MB
   autoconfigure:
     # JWT-only auth: no in-memory user / generated password
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
@@ -19,7 +19,8 @@ spring:
     encoding: UTF-8
 
   flyway:
-    enabled: true
+    # FLYWAY_ENABLED=false when migrations run in a separate deploy step (see README).
+    enabled: ${FLYWAY_ENABLED:true}
     locations: classpath:db/migration
     validate-on-migrate: true
     clean-disabled: true
@@ -43,6 +44,10 @@ branch-admin:
 storage:
   type: ${STORAGE_TYPE:minio}
 
+data-encryption:
+  # base64-encoded 32-byte AES key for column encryption (supplier bank data)
+  key: ${DATA_ENCRYPTION_KEY}
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 900000
@@ -50,5 +55,15 @@ jwt:
 
 file:
   upload-dir: uploads
-  allowed-extensions: jpg,jpeg,png,webp,pdf
-  max-size-bytes: 10485760
+  allowed-extensions: jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,csv,txt,ai,rul,dxf,dxl,zip,mp4,webm,mov
+  max-size-bytes: 52428800
+google:
+  # OAuth client id of the web app (same value as NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+  # empty disables Google sign-in.
+  client-id: ${GOOGLE_CLIENT_ID:}
+
+rate-limit:
+  # Per client IP, fixed one-minute windows, on the public write endpoints.
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  # Only behind a proxy you control: take the client IP from X-Forwarded-For.
+  trust-forwarded-for: ${RATE_LIMIT_TRUST_FORWARDED_FOR:false}

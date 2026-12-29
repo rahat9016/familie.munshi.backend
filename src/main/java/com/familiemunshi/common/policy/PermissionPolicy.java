@@ -83,8 +83,74 @@ public final class PermissionPolicy {
 
                     // WEBSITE CHAT
                     PermissionCode.CHAT_READ,
-                    PermissionCode.CHAT_REPLY
-            );
+                    PermissionCode.CHAT_REPLY,
+
+                    PermissionCode.SUPPLIER_CREATE,
+                    PermissionCode.SUPPLIER_VIEW,
+                    PermissionCode.SUPPLIER_LIST_VIEW,
+                    PermissionCode.SUPPLIER_UPDATE,
+                    PermissionCode.SUPPLIER_DELETE,
+                    PermissionCode.SUPPLIER_BANK_VIEW,
+                    PermissionCode.SUPPLIER_BANK_UPDATE,
+
+                    PermissionCode.SIZE_CHART_VIEW,
+                    PermissionCode.SIZE_CHART_CREATE,
+                    PermissionCode.SIZE_CHART_UPDATE,
+                    PermissionCode.SIZE_CHART_DELETE,
+
+                    PermissionCode.CARE_LABEL_VIEW,
+                    PermissionCode.CARE_LABEL_CREATE,
+                    PermissionCode.CARE_LABEL_UPDATE,
+                    PermissionCode.CARE_LABEL_DELETE,
+
+                    PermissionCode.PLAYBOOK_VIEW,
+                    PermissionCode.PLAYBOOK_CREATE,
+                    PermissionCode.PLAYBOOK_UPDATE,
+                    PermissionCode.PLAYBOOK_DELETE,
+
+                    PermissionCode.MATERIAL_VIEW,
+                    PermissionCode.MATERIAL_CREATE,
+                    PermissionCode.MATERIAL_UPDATE,
+                    PermissionCode.MATERIAL_DELETE,
+
+                    PermissionCode.STYLE_VIEW,
+                    PermissionCode.STYLE_CREATE,
+                    PermissionCode.STYLE_UPDATE,
+                    PermissionCode.STYLE_DELETE,
+
+                    PermissionCode.DOCUMENT_VIEW,
+                    PermissionCode.DOCUMENT_CREATE,
+                    PermissionCode.DOCUMENT_UPDATE,
+                    PermissionCode.DOCUMENT_DELETE,
+
+                    PermissionCode.BOX_VIEW,
+                    PermissionCode.BOX_CREATE,
+                    PermissionCode.BOX_UPDATE,
+                    PermissionCode.BOX_DELETE,
+
+                    PermissionCode.REPORT_VIEW,
+
+                    PermissionCode.CAREER_VIEW,
+                    PermissionCode.CAREER_CREATE,
+                    PermissionCode.CAREER_UPDATE,
+                    PermissionCode.CAREER_DELETE,
+
+                    PermissionCode.CMS_VIEW,
+                    PermissionCode.CMS_CREATE,
+                    PermissionCode.CMS_UPDATE,
+                    PermissionCode.CMS_DELETE,
+
+                    PermissionCode.ORDER_READ,
+                    PermissionCode.ORDER_UPDATE,
+
+                    PermissionCode.COUPON_VIEW,
+                    PermissionCode.COUPON_CREATE,
+                    PermissionCode.COUPON_UPDATE,
+                    PermissionCode.COUPON_DELETE,
+
+                    PermissionCode.AUDIT_VIEW,
+                    PermissionCode.DATA_BACKUP
+            ); // PLM-PLATFORM-END
 
     // ========================================
     // DEFAULT BRANCH ADMIN PERMISSIONS

@@ -99,6 +99,7 @@ export SPRING_DATASOURCE_USERNAME=postgres
 export SPRING_DATASOURCE_PASSWORD=9016
 
 export JWT_SECRET="$(openssl rand -hex 32)"
+export DATA_ENCRYPTION_KEY="$(openssl rand -base64 32)"
 export BRANCH_ADMIN_EMAIL_DOMAIN=accounts.example.com
 export BRANCH_ADMIN_COMMON_PASSWORD='REPLACE_WITH_A_LONG_RANDOM_SECRET'
 ```
@@ -144,6 +145,10 @@ The local profile uses Hibernate `ddl-auto: update` to update the database schem
 | `MINIO_BUCKET_NAME` | Production bucket; default `familiemunshi-bucket` |
 | `PORT` | Production server port; default `8080` |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated allowed frontend origins |
+| `DATA_ENCRYPTION_KEY` | Required. Base64 of 32 random bytes (`openssl rand -base64 32`); AES key for encrypted columns (supplier bank data). Keep it stable and backed up: data encrypted with a lost key cannot be read |
+| `GOOGLE_CLIENT_ID` | OAuth web client id for "Sign in with Google" (same value as the frontend's `NEXT_PUBLIC_GOOGLE_CLIENT_ID`); empty disables `POST /auth/google` |
+| `RATE_LIMIT_ENABLED` | Per-IP limits on public write endpoints (sign-in, checkout, job applications, chat, coupons); default `true` |
+| `RATE_LIMIT_TRUST_FORWARDED_FOR` | Take the client IP from `X-Forwarded-For`; set `true` only behind a proxy you control; default `false` |
 
 The local profile has fixed MinIO settings. To override them locally, use `MINIO_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, and `MINIO_BUCKET_NAME`, which map directly to the MinIO property names.
 
@@ -323,3 +328,48 @@ On Windows, use `mvnw.cmd` instead of `./mvnw`. Application-context tests requir
 
 Documentation baseline: commit `35c2e52dedf34a76a5bd8490c7419c5fb791a062`.
 
+
+## Database deployment
+
+Schema changes ship only as new Flyway migrations in `src/main/resources/db/migration`
+(never edit an applied one). Migrations V38–V45 (database audit, 2026-12-29) add
+integrity constraints; each one first checks existing data and stops with a message
+naming the offending rows instead of changing them silently.
+
+### Local secrets
+
+Copy `.env.example` to `.env` (gitignored) and fill in the values. The `local` profile
+loads it (`spring.config.import: optional:file:.env[.properties]`) and so does
+`docker compose`. Environment variables still win over `.env`.
+
+### Least-privilege roles
+
+`ops/db/least_privilege_roles.sql` creates `fm_migrator` (owns the schema, runs
+Flyway) and `fm_app` (DML only, no DDL/TRUNCATE, cannot rewrite
+`flyway_schema_history`). Run it once per database as a superuser, passing passwords
+as psql variables (see the header of the script). Then set:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | `fm_app` credentials |
+| `FLYWAY_USER` / `FLYWAY_PASSWORD` | `fm_migrator` credentials (prod profile) |
+| `FLYWAY_ENABLED` | `false` on app instances when a separate step runs migrations |
+
+Without `FLYWAY_USER`, Flyway uses the application credentials as before.
+
+### Rolling out to staging / production
+
+1. `pg_dump -Fc` backup and confirm it restores (`pg_restore --list`).
+2. Run the preflight queries quoted in each migration's `RAISE EXCEPTION` text on a
+   copy of production data; fix or decide on any rows they return.
+3. Deploy to staging first; check `flyway_schema_history` reaches the new version and
+   the app starts (`ddl-auto: validate`).
+4. Production: deploy in a low-traffic window. Every migration sets
+   `lock_timeout = 5s`, so a blocked DDL fails fast instead of queueing traffic;
+   re-run the deploy when it does.
+5. Large tables later on: create indexes with `CREATE INDEX CONCURRENTLY` in a
+   migration of its own with `executeInTransaction=false`, and add constraints as
+   `NOT VALID` followed by `VALIDATE CONSTRAINT`.
+
+Each audit migration ends with a commented manual rollback; prefer restoring the
+backup if a data backfill (V38 box codes, V42 dates, V44 currency codes) went wrong.

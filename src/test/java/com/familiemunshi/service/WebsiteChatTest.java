@@ -90,6 +90,7 @@ class WebsiteChatTest {
     @Autowired private RoleRepository roleRepository;
     @Autowired private PermissionRepository permissionRepository;
     @Autowired private UserBranchRoleRepository userBranchRoleRepository;
+    @Autowired private UserBranchRepository userBranchRepository;
     @Autowired private UserPlatformRoleRepository userPlatformRoleRepository;
 
     private final JsonMapper json = new JsonMapper();
@@ -509,6 +510,8 @@ class WebsiteChatTest {
         RoleDao role = roleRepository.save(RoleDao.builder()
                 .name("STAFF").scope(RoleScope.BRANCH).branch(branch)
                 .permissions(permissions(List.of(codes))).build());
+        // Branch roles need a membership (V41), as the real provisioning creates it.
+        userBranchRepository.save(UserBranchDao.builder().user(user).branch(branch).build());
         userBranchRoleRepository.save(UserBranchRoleDao.builder().user(user).branch(branch).role(role).build());
         return user;
     }

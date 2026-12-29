@@ -10,7 +10,6 @@ import java.util.UUID;
 @Table(
         name = "categories",
         indexes = {
-                @Index(name = "idx_categories_department_id", columnList = "department_id"),
                 @Index(name = "idx_categories_active", columnList = "is_active"),
                 @Index(name = "idx_categories_created_at", columnList = "created_at")
         }

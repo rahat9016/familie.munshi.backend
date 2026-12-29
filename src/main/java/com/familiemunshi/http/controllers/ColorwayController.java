@@ -3,6 +3,7 @@ package com.familiemunshi.http.controllers;
 import com.familiemunshi.http.dtos.requests.AddColorwayImagesRequest;
 import com.familiemunshi.http.dtos.requests.CreateColorwayRequest;
 import com.familiemunshi.http.dtos.requests.ReorderColorwayImagesRequest;
+import com.familiemunshi.http.dtos.requests.ReorderRequest;
 import com.familiemunshi.http.dtos.requests.UpdateColorwayRequest;
 import com.familiemunshi.http.dtos.responses.ColorwayResponse;
 import com.familiemunshi.http.dtos.responses.PaginatedResponse;
@@ -72,11 +73,26 @@ public class ColorwayController {
             @Parameter(description = "Records per page, maximum 100", example = "20")
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Order.desc("createdAt")));
+        Pageable pageable = PageRequest.of(page - 1, size,
+                Sort.by(Sort.Order.asc("position"), Sort.Order.desc("createdAt")));
         Page<Colorway> result = colorwayService.getAllColorwaysByFilter(filter, pageable);
-        List<ColorwayResponse> body = result.getContent().stream().map(this::toResponse).toList();
+        var comments = colorwayService.comments(result.getContent().stream().map(Colorway::id).toList());
+        List<ColorwayResponse> body = result.getContent().stream()
+                .map(c -> new ColorwayResponse(c, colorwayService.resolveImages(c), comments.get(c.id())))
+                .toList();
 
         return ResponseEntity.ok(PaginatedResponse.of("Colorways retrieved successfully", result, body));
+    }
+
+    @PreAuthorize("@permissionAuthorizationService.hasAnyPermission(authentication, 'COLORWAY_LIST_VIEW', 'STYLE_VIEW')")
+    @GetMapping("/all")
+    @Operation(summary = "Every colorway (up to 5000), for pickers and style screens.")
+    public ResponseEntity<SuccessResponse<List<ColorwayResponse>>> all() {
+        Pageable pageable = PageRequest.of(0, 5000, Sort.by(Sort.Order.asc("position"), Sort.Order.desc("createdAt")));
+        List<Colorway> items = colorwayService.getAllColorwaysByFilter(new FindAllColorwaysFilter(), pageable).getContent();
+        var comments = colorwayService.comments(items.stream().map(Colorway::id).toList());
+        return ResponseEntity.ok(SuccessResponse.of("Colorways retrieved successfully", items.stream()
+                .map(c -> new ColorwayResponse(c, colorwayService.resolveImages(c), comments.get(c.id()))).toList()));
     }
 
     @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'COLORWAY_VIEW')")
@@ -117,6 +133,18 @@ public class ColorwayController {
     public ResponseEntity<SuccessResponse<Void>> delete(@PathVariable UUID id) {
         colorwayService.deleteColorway(id);
         return ResponseEntity.ok(SuccessResponse.of("Colorway deleted successfully", null));
+    }
+
+    @PreAuthorize("@permissionAuthorizationService.hasPermission(authentication, 'COLORWAY_UPDATE')")
+    @PutMapping(value = ORDER, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Grid drag: the given colorways (one page, new order) swap their positions.", responses = {
+            @ApiResponse(responseCode = "200", description = "Order saved."),
+            @ApiResponse(responseCode = "400", description = "Unknown or duplicate ids."),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated.")
+    })
+    public ResponseEntity<SuccessResponse<Void>> reorder(@Valid @RequestBody ReorderRequest request) {
+        colorwayService.reorder(request.getIds());
+        return ResponseEntity.ok(SuccessResponse.of("Colorways reordered successfully", null));
     }
 
     // ---------------------------------------------------------------- Images
@@ -167,6 +195,7 @@ public class ColorwayController {
     }
 
     private ColorwayResponse toResponse(Colorway colorway) {
-        return new ColorwayResponse(colorway, colorwayService.resolveImages(colorway));
+        return new ColorwayResponse(colorway, colorwayService.resolveImages(colorway),
+                colorwayService.comments(List.of(colorway.id())).get(colorway.id()));
     }
 }

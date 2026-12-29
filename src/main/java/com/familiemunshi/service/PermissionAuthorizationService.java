@@ -38,6 +38,13 @@ public class PermissionAuthorizationService {
         return userPlatformRoleRepository.hasPermission(userId, RoleScope.PLATFORM, permissionCode);
     }
 
+    /** True when the user holds at least one of the platform permissions. */
+    public boolean hasAnyPermission(Authentication authentication, String... permissionCodes) {
+        for (String code : permissionCodes) {
+            if (hasPermission(authentication, code)) return true;
+        }
+        return false;
+    }
 
     public boolean canReadBranch(Authentication authentication, UUID branchId) {
         return hasBranchPermission(authentication, branchId, "BRANCH_READ");

@@ -24,7 +24,6 @@ import java.util.UUID;
         indexes = {
                 @Index(name = "idx_user_first_name", columnList = "first_name"),
                 @Index(name = "idx_user_last_name", columnList = "last_name"),
-                @Index(name = "idx_user_email", columnList = "email"),
                 @Index(name = "idx_user_is_active", columnList = "is_active")
         }
 )

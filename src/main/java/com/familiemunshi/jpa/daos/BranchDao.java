@@ -8,8 +8,6 @@ import java.util.UUID;
 @Entity
 @Table(name="branches",
         indexes = {
-            @Index(name = "idx_branch_name", columnList = "name"),
-            @Index(name = "idx_branch_code", columnList = "code"),
             @Index(name = "idx_branch_is_active", columnList = "is_active")
         },
         uniqueConstraints = {

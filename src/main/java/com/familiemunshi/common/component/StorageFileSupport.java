@@ -26,6 +26,8 @@ public class StorageFileSupport {
     public static final String PRODUCT_CLASSIFICATION_ICONS = "product-classifications/icons";
     public static final String PRODUCT_IMAGES = "products/images";
     public static final String USER_PROFILE_PICTURES = "users/profile-pictures";
+    public static final String PLM_IMAGES = "plm/images";
+    public static final String CMS_IMAGES = "cms/images";
 
     private static final Set<String> PUBLIC_DIRECTORIES = Set.of(
             BRANCH_LOGOS,
@@ -34,7 +36,9 @@ public class StorageFileSupport {
             COMPANY_LOGOS,
             PRODUCT_CLASSIFICATION_ICONS,
             PRODUCT_IMAGES,
-            USER_PROFILE_PICTURES
+            USER_PROFILE_PICTURES,
+            PLM_IMAGES,
+            CMS_IMAGES
     );
 
     private static final Set<String> IMAGE_EXTENSIONS = Set.of(

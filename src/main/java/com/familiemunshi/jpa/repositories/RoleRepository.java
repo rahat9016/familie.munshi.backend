@@ -6,6 +6,7 @@ import io.lettuce.core.dynamic.annotation.Param;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -17,6 +18,10 @@ import java.util.UUID;
 
 public interface RoleRepository extends JpaRepository<RoleDao, UUID>, JpaSpecificationExecutor<RoleDao> {
     Optional<RoleDao> findByName(String name);
+
+    /** Role with its permissions in one query (permissions are LAZY). */
+    @EntityGraph(attributePaths = "permissions")
+    Optional<RoleDao> findWithPermissionsById(UUID id);
 
     boolean existsByNameIgnoreCaseAndScope(String name, RoleScope scope);
 

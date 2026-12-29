@@ -1,6 +1,7 @@
 package com.familiemunshi.http.controllers;
 
 
+import com.familiemunshi.common.component.GoogleTokenVerifier;
 import com.familiemunshi.common.service.TokenRevocationService;
 import com.familiemunshi.common.utils.JwtUtil;
 import com.familiemunshi.http.dtos.requests.LoginRequest;
@@ -19,6 +20,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +44,10 @@ public class AuthController {
     private final JwtUtil jwtUtil;
     private final UserService userService;
     private final TokenRevocationService tokenRevocationService;
+    private final GoogleTokenVerifier googleTokenVerifier;
+
+    public record GoogleLoginRequest(@NotBlank @Size(max = 8192) String token) {
+    }
 
     @PostMapping(SIGNUP)
     @Operation(summary = "Sign up a new user.x", responses = {@ApiResponse(responseCode = "201", description = "User created."), @ApiResponse(responseCode = "400", description = "Invalid input."), @ApiResponse(responseCode = "401", description = "Unauthenticated."), @ApiResponse(responseCode = "409", description = "User already exists.")})
@@ -65,6 +72,15 @@ public class AuthController {
                 loggedUser.email()
         );
         return ResponseEntity.ok(SuccessResponse.of("User logged in successfully", new UserLoginResponse(loggedUser.id(), accessToken, refreshToken)));
+    }
+
+    @PostMapping(GOOGLE)
+    @Operation(summary = "Sign in with a Google ID token (creates a customer account on first use).", responses = {@ApiResponse(responseCode = "200", description = "User logged in."), @ApiResponse(responseCode = "400", description = "Invalid input."), @ApiResponse(responseCode = "401", description = "Invalid or unverified Google token.")})
+    public ResponseEntity<SuccessResponse<UserLoginResponse>> google(@Valid @RequestBody GoogleLoginRequest request) {
+        User user = authService.googleLogin(googleTokenVerifier.verify(request.token()));
+        String accessToken = jwtUtil.generateUserToken(user.id(), user.email());
+        String refreshToken = jwtUtil.generateUserRefreshToken(user.id(), user.email());
+        return ResponseEntity.ok(SuccessResponse.of("Google login successful", new UserLoginResponse(user.id(), accessToken, refreshToken)));
     }
 
     @PostMapping(REFRESH_TOKEN)

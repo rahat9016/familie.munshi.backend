@@ -1,5 +1,6 @@
 package com.familiemunshi.service;
 
+import com.familiemunshi.common.component.GoogleTokenVerifier.GoogleProfile;
 import com.familiemunshi.common.utils.Util;
 import com.familiemunshi.http.dtos.requests.ActivateBranchAdminRequest;
 import com.familiemunshi.http.validations.ValidationUtil;
@@ -16,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.util.Locale;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -68,6 +70,46 @@ public class AuthService {
 
         return userService.getUser(verifiedUser.getId());
     }
+    // GOOGLE LOGIN
+    /**
+     * Signs in the owner of a verified Google account: an existing active
+     * user with that e-mail, or a new customer account. Inactive accounts
+     * (e.g. branch admins awaiting activation) are refused.
+     */
+    @Transactional
+    public User googleLogin(GoogleProfile profile) {
+        String normalizedEmail = normalizeEmail(profile.email());
+        UserDao existing = userRepository.findByEmail(normalizedEmail).orElse(null);
+        if (existing != null) {
+            if (!existing.isActive()) throw new InvalidCredentialsException();
+            return userService.getUser(existing.getId());
+        }
+        String local = normalizedEmail.substring(0, normalizedEmail.indexOf('@'));
+        String first = clip(blankTo(profile.givenName(), local), 120);
+        String last = clip(blankTo(profile.familyName(), "-"), 120);
+        String salt = Util.generateSalt();
+        UserDao created = userRepository.saveAndFlush(UserDao.builder()
+                .firstName(first)
+                .lastName(last)
+                .email(normalizedEmail)
+                // No usable password: the account signs in with Google until
+                // the owner sets one.
+                .password(Util.hashPassword(UUID.randomUUID().toString(), salt))
+                .salt(salt)
+                .isActive(true)
+                .build());
+        log.info("Customer created from Google sign-in: userId={}", created.getId());
+        return userService.getUser(created.getId());
+    }
+
+    private static String blankTo(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value.trim();
+    }
+
+    private static String clip(String value, int max) {
+        return value.length() > max ? value.substring(0, max) : value;
+    }
+
     // LOGOUT
     public void logout() {
         // Implementation for logout

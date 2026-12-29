@@ -60,9 +60,26 @@ public class SecurityConfig {
                         .requestMatchers(GET, "/", "/index.html", "/favicon.ico").permitAll()
                         .requestMatchers(GET, "/actuator/health", "/actuator/health/**").permitAll()
 
+                        // =========== PUBLIC — website shop (published styles, teamwear orders) ===========
+                        .requestMatchers(GET, API_BASE + PUBLIC_SHOP + PUBLISHED_STYLES,
+                                API_BASE + PUBLIC_SHOP + PUBLISHED_STYLES + "/*/files/*").permitAll()
+                        .requestMatchers(POST, API_BASE + PUBLIC_SHOP + TEAMWEAR_ORDERS,
+                                API_BASE + PUBLIC_SHOP + TEAMWEAR_ORDERS + "/lookup",
+                                API_BASE + PUBLIC_SHOP + TEAMWEAR_ORDERS + "/*/cancel").permitAll()
+
                         // =========== PUBLIC — authentication ===========
+                        // =========== PUBLIC WEBSITE CONTENT ===========
+                        .requestMatchers(GET, API_BASE + PUBLIC_SHOP + CAREERS, API_BASE + PUBLIC_SHOP + CAREERS + "/*").permitAll()
+                        .requestMatchers(POST, API_BASE + PUBLIC_SHOP + CAREERS + "/*/apply").permitAll()
+                        .requestMatchers(GET, API_BASE + PUBLIC_SHOP + HERO_BANNERS).permitAll()
+                        .requestMatchers(POST, API_BASE + PUBLIC_SHOP + SHOP_ORDERS,
+                                API_BASE + PUBLIC_SHOP + SHOP_ORDERS + "/lookup",
+                                API_BASE + PUBLIC_SHOP + SHOP_ORDERS + "/*/cancel",
+                                API_BASE + PUBLIC_SHOP + COUPONS + "/validate",
+                                API_BASE + PUBLIC_SHOP + PUBLISHED_STYLES + "/*/views").permitAll()
                         .requestMatchers(POST, API_BASE + AUTH + "/login").permitAll()
                         .requestMatchers(POST, API_BASE + AUTH + "/signup").permitAll()
+                        .requestMatchers(POST, API_BASE + AUTH + GOOGLE).permitAll()
                         .requestMatchers(POST, API_BASE + AUTH + "/refresh-token").permitAll()
                         .requestMatchers(POST, API_BASE + AUTH + "/activate-branch-admin").permitAll()
                         .requestMatchers(POST, API_BASE + AUTH + LOGOUT).authenticated()
@@ -166,6 +183,10 @@ public class SecurityConfig {
                         .requestMatchers(GET, API_BASE + CHAT + CONVERSATIONS + "/**").permitAll()
                         .requestMatchers(POST, API_BASE + CHAT + CONVERSATIONS + "/*" + MESSAGES).permitAll()
 
+                        // =========== PLM MODULES ===========
+                        // Fine-grained <MODULE>_* checks enforced via @PreAuthorize in each controller
+                        .requestMatchers(plmMatchers()).authenticated()
+
                         // =========== PUBLIC — read-only branch browsing ===========
                         .requestMatchers(GET, API_BASE + BRANCHES)
                         .authenticated().requestMatchers(GET, API_BASE + BRANCHES + "/**")
@@ -176,5 +197,12 @@ public class SecurityConfig {
                 .addFilterBefore(filterApiRequest, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, exception) -> errorUtils.writeErrorResponse(response, HttpStatus.UNAUTHORIZED.value(), "UNAUTHORIZED", "Authentication required or invalid token"))
                         .accessDeniedHandler((request, response, exception) -> errorUtils.writeErrorResponse(response, HttpStatus.FORBIDDEN.value(), "FORBIDDEN", "You do not have permission"))).build();
+    }
+
+    /** "root" and "root/**" for every PLM module root (see Constants.PLM_ROOTS). */
+    private static String[] plmMatchers() {
+        return java.util.Arrays.stream(PLM_ROOTS)
+                .flatMap(root -> java.util.stream.Stream.of(API_BASE + root, API_BASE + root + "/**"))
+                .toArray(String[]::new);
     }
 }

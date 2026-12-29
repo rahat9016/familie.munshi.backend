@@ -38,3 +38,6 @@ build/
 docker-compose*.yml
 README.md
 .DS_Store
+
+# Placeholder template is meant to be committed.
+!.env.example

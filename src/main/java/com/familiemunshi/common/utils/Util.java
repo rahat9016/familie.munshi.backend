@@ -37,6 +37,18 @@ public class Util {
         return BCrypt.checkpw(rawPassword, storedHash);
     }
 
+    private static final org.owasp.html.PolicyFactory RICH_TEXT = org.owasp.html.Sanitizers.FORMATTING
+            .and(org.owasp.html.Sanitizers.BLOCKS)
+            .and(org.owasp.html.Sanitizers.STYLES)
+            .and(org.owasp.html.Sanitizers.LINKS)
+            .and(org.owasp.html.Sanitizers.TABLES)
+            .and(new org.owasp.html.HtmlPolicyBuilder().allowElements("span", "mark", "s", "hr").toFactory());
+
+    /** Rich text from an editor, with scripts, handlers and unknown tags removed. */
+    public static String sanitizeHtml(String html) {
+        return html == null || html.isBlank() ? "" : RICH_TEXT.sanitize(html);
+    }
+
     public static String toSearchPattern(String search) {
 
         if (search == null || search.isBlank()) {

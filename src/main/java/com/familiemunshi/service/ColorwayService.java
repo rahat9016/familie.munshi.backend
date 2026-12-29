@@ -11,7 +11,9 @@ import com.familiemunshi.jpa.daos.ColorwayDao;
 import com.familiemunshi.jpa.daos.ColorwayImageDao;
 import com.familiemunshi.jpa.repositories.ColorwayRepository;
 import com.familiemunshi.mapper.ColorwayMapper;
+import com.familiemunshi.service.entities.CellComment;
 import com.familiemunshi.service.entities.Colorway;
+import com.familiemunshi.service.enums.CellCommentOwnerType;
 import com.familiemunshi.service.exceptions.ColorwayImageNotFoundException;
 import com.familiemunshi.service.exceptions.ColorwayNotFoundException;
 import com.familiemunshi.service.filters.FindAllColorwaysFilter;
@@ -46,11 +48,14 @@ public class ColorwayService {
 
     private final ColorwayRepository colorwayRepository;
     private final FileStorageService fileStorageService;
+    private final CellCommentService cellCommentService;
+    private final AttachmentService attachmentService;
 
     // ------------------------------------------------------------------ CRUD
 
     public Colorway createColorway(Colorway colorway) {
         ColorwayDao dao = ColorwayMapper.toDao(colorway.withCode(generateUniqueCode()));
+        dao.setPosition(colorwayRepository.minPosition() - 1);
         return ColorwayMapper.toEntity(colorwayRepository.saveAndFlush(dao));
     }
 
@@ -105,7 +110,31 @@ public class ColorwayService {
         ColorwayDao dao = findColorwayDao(id);
         List<String> keys = dao.getImages().stream().map(ColorwayImageDao::getImageKey).toList();
         colorwayRepository.delete(dao);
+        cellCommentService.deleteForOwners(CellCommentOwnerType.COLORWAY, List.of(id));
+        attachmentService.deleteForOwners(CellCommentOwnerType.COLORWAY, List.of(id));
         registerDeleteAfterCommit(keys);
+    }
+
+    /**
+     * Grid drag on one page: the given colorways swap their existing positions
+     * into the new order, so rows on other pages stay where they are.
+     */
+    public void reorder(List<UUID> ids) {
+        if (ids == null || ids.isEmpty() || new HashSet<>(ids).size() != ids.size()) {
+            throw new BadRequestException("invalidListOrder");
+        }
+        List<ColorwayDao> rows = colorwayRepository.findAllById(ids);
+        if (rows.size() != ids.size()) throw new BadRequestException("invalidListOrder");
+        List<Integer> slots = rows.stream().map(ColorwayDao::getPosition).sorted().toList();
+        Map<UUID, ColorwayDao> byId = new HashMap<>();
+        rows.forEach(r -> byId.put(r.getId(), r));
+        for (int i = 0; i < ids.size(); i++) byId.get(ids.get(i)).setPosition(slots.get(i));
+        colorwayRepository.saveAllAndFlush(rows);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, Map<String, CellComment>> comments(Collection<UUID> ids) {
+        return cellCommentService.forOwners(CellCommentOwnerType.COLORWAY, ids);
     }
 
     // ---------------------------------------------------------------- Images

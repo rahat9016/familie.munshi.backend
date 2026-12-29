@@ -57,15 +57,13 @@ public class RoleDao {
     private BranchDao branch;
 
     @Builder.Default
-    @ManyToMany(fetch= FetchType.EAGER)
+    // LAZY (audit M6): load with RoleRepository.findWithPermissionsById or inside a transaction.
+    // (role_id, permission_id) is the primary key of role_permissions (V41).
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "role_permissions",
-            joinColumns = @JoinColumn(name="role_id"),
-            inverseJoinColumns = @JoinColumn(name = "permission_id"),
-            uniqueConstraints = @UniqueConstraint(
-                    name = "uk_role_permission",
-                    columnNames = {"role_id", "permission_id"}
-            )
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id")
     )
     private Set<PermissionDao> permissions = new HashSet<>();
 

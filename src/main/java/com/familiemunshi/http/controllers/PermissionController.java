@@ -133,6 +133,39 @@ public class PermissionController {
     }
 
 
+    /** One action (the part after the module, e.g. CREATE, LIST_VIEW) and the permissions that use it. */
+    public record PermissionAction(String key, String label, java.util.List<String> permissions) {
+    }
+
+    @PreAuthorize(
+            "@permissionAuthorizationService.hasAnyPermission(authentication, 'PERMISSION_READ', 'PERMISSION_LIST', 'PERMISSION_LIST_TREE')"
+    )
+    @GetMapping("/actions")
+    @io.swagger.v3.oas.annotations.Operation(summary = "Action catalog derived from the permission codes (read-only).")
+    public ResponseEntity<SuccessResponse<java.util.List<PermissionAction>>> getActions() {
+        java.util.Map<String, java.util.List<String>> byAction = new java.util.TreeMap<>();
+        for (com.familiemunshi.service.enums.PermissionCode code : com.familiemunshi.service.enums.PermissionCode.values()) {
+            String prefix = code.getModule() + "_";
+            String action = code.getCode().startsWith(prefix) ? code.getCode().substring(prefix.length()) : code.getCode();
+            byAction.computeIfAbsent(action, k -> new java.util.ArrayList<>()).add(code.getCode());
+        }
+        java.util.List<PermissionAction> actions = byAction.entrySet().stream()
+                .map(e -> new PermissionAction(e.getKey(), label(e.getKey()), e.getValue()))
+                .toList();
+        return ResponseEntity.ok(SuccessResponse.of("Permission actions retrieved successfully", actions));
+    }
+
+    private static String label(String key) {
+        String[] words = key.toLowerCase(java.util.Locale.ROOT).split("_");
+        StringBuilder out = new StringBuilder();
+        for (String w : words) {
+            if (w.isEmpty()) continue;
+            if (!out.isEmpty()) out.append(' ');
+            out.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        }
+        return out.toString();
+    }
+
     @PreAuthorize(
             "@permissionAuthorizationService.hasPermission(authentication, 'PERMISSION_READ')"
     )

@@ -15,6 +15,7 @@ public class Constants {
     public static final String SIGNUP = "/signup";
     public static final String REFRESH_TOKEN = "/refresh-token";
     public static final String LOGOUT = "/logout";
+    public static final String GOOGLE = "/google";
 
     // USERS
     public static final String USERS = "/users";
@@ -60,6 +61,111 @@ public class Constants {
     public static final String PRODUCT_CLASSIFICATION_BY_LEVEL = "/by-level";
     public static final String PRODUCT_CLASSIFICATION_LEVEL = "/{level}";
 
+
+    // PLM: SUPPLIERS
+    public static final String SUPPLIERS = "/suppliers";
+    public static final String ALL = "/all";
+    public static final String ORDER = "/order";
+    public static final String BANK_ACCOUNT = "/bank-account";
+    public static final String DOCUMENTS = "/documents";
+    public static final String DOCUMENT_ID = "/{documentId}";
+    public static final String CONTENT = "/content";
+
+    // PLM: generic grid cell comments, attachments and images
+    public static final String CELL_COMMENTS = "/cell-comments";
+    public static final String ATTACHMENTS = "/attachments";
+    public static final String PLM_IMAGES = "/plm-images";
+    public static final String DUPLICATE = "/duplicate";
+
+    // PLM: size library
+    public static final String SIZES = "/sizes";
+    public static final String SIZE_RANGES = "/size-ranges";
+    public static final String POMS = "/poms";
+    public static final String SIZE_CHART_TEMPLATES = "/size-chart-templates";
+
+    public static final String CARE_LABELS = "/care-labels";
+
+    public static final String CARE_GENERAL_INFOS = "/care-general-infos";
+
+    public static final String CARE_LANGUAGES = "/care-languages";
+
+    public static final String TIME_SCHEDULES = "/time-schedules";
+
+    public static final String PLAYBOOK_OPTIONS = "/playbook-options";
+
+    public static final String MATERIALS = "/materials";
+
+    public static final String MATERIAL_CLASSES = "/material-classes";
+
+    public static final String MATERIAL_SUB_CLASSES = "/material-sub-classes";
+
+    public static final String STYLES = "/styles";
+
+    public static final String STYLE_SECTIONS = "/style-sections";
+
+    public static final String PLM_FILES = "/plm-files";
+
+    public static final String BRANCH_BOXES = "/branch-boxes";
+
+    public static final String STOCK_MOVES = "/stock-moves";
+
+    public static final String STYLE_STOCK = "/style-stock";
+
+    public static final String PUBLISHED_STYLES = "/published-styles";
+
+    /** Website endpoints anyone may call (see SecurityConfig). */
+    public static final String PUBLIC_SHOP = "/public";
+
+    public static final String TEAMWEAR_ORDERS = "/teamwear-orders";
+
+    public static final String REPORTS = "/reports";
+
+    public static final String STYLE_COLORWAYS = "/style-colorways";
+
+    public static final String PEOPLE = "/people";
+
+    public static final String CANVAS_UPLOADS = "/canvas-uploads";
+
+    public static final String ADDRESSES = "/addresses";
+
+    public static final String CAREERS = "/careers";
+
+    public static final String CAREER_APPLICANTS = "/career-applicants";
+
+    public static final String CMS_IMAGES = "/cms-images";
+
+    public static final String HERO_BANNERS = "/hero-banners";
+
+    public static final String MEDIA = "/media";
+
+    public static final String BANNER_DESIGNS = "/banner-designs";
+
+    public static final String SHOP_ORDERS = "/shop-orders";
+
+    public static final String SHOP_ORDER_RETURNS = "/shop-order-returns";
+
+    public static final String COUPONS = "/coupons";
+
+    public static final String CUSTOMER_LISTS = "/me/lists";
+
+    public static final String AUDIT_LOG = "/audit-log";
+
+    public static final String BROWSER_DATA_BACKUPS = "/browser-data-backups";
+
+    /**
+     * Every authenticated PLM resource root. SecurityConfig opens "root" and
+     * "root/**" to authenticated users; @PreAuthorize does the fine-grained check.
+     * Add new module roots here.
+     */
+    public static final String[] PLM_ROOTS = {
+            SUPPLIERS, CELL_COMMENTS, ATTACHMENTS, PLM_IMAGES, SIZES, SIZE_RANGES, POMS,
+            SIZE_CHART_TEMPLATES, CARE_LABELS, CARE_GENERAL_INFOS, CARE_LANGUAGES, TIME_SCHEDULES,
+            PLAYBOOK_OPTIONS, MATERIALS, MATERIAL_CLASSES, MATERIAL_SUB_CLASSES, STYLES,
+            STYLE_SECTIONS, PLM_FILES, BRANCH_BOXES, STOCK_MOVES, STYLE_STOCK, PUBLISHED_STYLES,
+            TEAMWEAR_ORDERS, DOCUMENTS, REPORTS, STYLE_COLORWAYS, PEOPLE, CANVAS_UPLOADS, ADDRESSES,
+            CAREERS, CAREER_APPLICANTS, CMS_IMAGES, HERO_BANNERS, MEDIA, BANNER_DESIGNS, SHOP_ORDERS,
+            SHOP_ORDER_RETURNS, COUPONS, CUSTOMER_LISTS, AUDIT_LOG, BROWSER_DATA_BACKUPS
+    };
 
     // NOTIFICATIONS
     public static final String NOTIFICATIONS = "/notifications";

@@ -95,9 +95,86 @@ public enum PermissionCode {
 
     // ORDER MANAGEMENT
     ORDER_CREATE("ORDER_CREATE", "ORDER", "Create orders"),
-    ORDER_READ("ORDER_READ", "ORDER", "View orders"),
-    ORDER_UPDATE("ORDER_UPDATE", "ORDER", "Update orders"),
+    ORDER_READ("ORDER_READ", "ORDER", "View web-shop orders, returns and coupons usage"),
+    ORDER_UPDATE("ORDER_UPDATE", "ORDER", "Change web-shop order status, payment and returns"),
     ORDER_CANCEL("ORDER_CANCEL", "ORDER", "Cancel orders"),
+
+    // SUPPLIER (FACTORY) MANAGEMENT
+    SUPPLIER_CREATE("SUPPLIER_CREATE", "SUPPLIER", "Create suppliers"),
+    SUPPLIER_VIEW("SUPPLIER_VIEW", "SUPPLIER", "View a supplier"),
+    SUPPLIER_LIST_VIEW("SUPPLIER_LIST_VIEW", "SUPPLIER", "List suppliers"),
+    SUPPLIER_UPDATE("SUPPLIER_UPDATE", "SUPPLIER", "Update suppliers, their documents and comments"),
+    SUPPLIER_DELETE("SUPPLIER_DELETE", "SUPPLIER", "Delete suppliers"),
+    SUPPLIER_BANK_VIEW("SUPPLIER_BANK_VIEW", "SUPPLIER", "View supplier bank account details"),
+    SUPPLIER_BANK_UPDATE("SUPPLIER_BANK_UPDATE", "SUPPLIER", "Edit supplier bank account details"),
+
+    // SIZE LIBRARY (sizes, size ranges, POMs, size chart templates)
+    SIZE_CHART_VIEW("SIZE_CHART_VIEW", "SIZE_CHART", "View sizes, size ranges, POMs and size chart templates"),
+    SIZE_CHART_CREATE("SIZE_CHART_CREATE", "SIZE_CHART", "Create sizes, size ranges, POMs and size chart templates"),
+    SIZE_CHART_UPDATE("SIZE_CHART_UPDATE", "SIZE_CHART", "Edit the size library, its documents and comments"),
+    SIZE_CHART_DELETE("SIZE_CHART_DELETE", "SIZE_CHART", "Delete size library entries"),
+
+    // CARE_LABEL
+    CARE_LABEL_VIEW("CARE_LABEL_VIEW", "CARE_LABEL", "View care labels and general info"),
+    CARE_LABEL_CREATE("CARE_LABEL_CREATE", "CARE_LABEL", "Create care labels and general info"),
+    CARE_LABEL_UPDATE("CARE_LABEL_UPDATE", "CARE_LABEL", "Edit care labels and general info, their documents and comments"),
+    CARE_LABEL_DELETE("CARE_LABEL_DELETE", "CARE_LABEL", "Delete care labels and general info"),
+
+    // PLAYBOOK
+    PLAYBOOK_VIEW("PLAYBOOK_VIEW", "PLAYBOOK", "View time schedules and option lists"),
+    PLAYBOOK_CREATE("PLAYBOOK_CREATE", "PLAYBOOK", "Create time schedules and option lists"),
+    PLAYBOOK_UPDATE("PLAYBOOK_UPDATE", "PLAYBOOK", "Edit time schedules and option lists, their documents and comments"),
+    PLAYBOOK_DELETE("PLAYBOOK_DELETE", "PLAYBOOK", "Delete time schedules and option lists"),
+
+    // MATERIAL
+    MATERIAL_VIEW("MATERIAL_VIEW", "MATERIAL", "View materials and the material taxonomy"),
+    MATERIAL_CREATE("MATERIAL_CREATE", "MATERIAL", "Create materials and the material taxonomy"),
+    MATERIAL_UPDATE("MATERIAL_UPDATE", "MATERIAL", "Edit materials and the material taxonomy, their documents and comments"),
+    MATERIAL_DELETE("MATERIAL_DELETE", "MATERIAL", "Delete materials and the material taxonomy"),
+
+    // STYLE
+    STYLE_VIEW("STYLE_VIEW", "STYLE", "View styles and their workspace documents"),
+    STYLE_CREATE("STYLE_CREATE", "STYLE", "Create styles and their workspace documents"),
+    STYLE_UPDATE("STYLE_UPDATE", "STYLE", "Edit styles and their workspace documents, their documents and comments"),
+    STYLE_DELETE("STYLE_DELETE", "STYLE", "Delete styles and their workspace documents"),
+
+    // REPORT
+    REPORT_VIEW("REPORT_VIEW", "REPORT", "View dashboard and Town Hall reports"),
+
+    // DOCUMENT
+    DOCUMENT_VIEW("DOCUMENT_VIEW", "DOCUMENT", "View company and personnel documents"),
+    DOCUMENT_CREATE("DOCUMENT_CREATE", "DOCUMENT", "Create company and personnel documents"),
+    DOCUMENT_UPDATE("DOCUMENT_UPDATE", "DOCUMENT", "Edit company and personnel documents, their documents and comments"),
+    DOCUMENT_DELETE("DOCUMENT_DELETE", "DOCUMENT", "Delete company and personnel documents"),
+
+    // BOX
+    BOX_VIEW("BOX_VIEW", "BOX", "View branch boxes and their stock moves"),
+    BOX_CREATE("BOX_CREATE", "BOX", "Create branch boxes and their stock moves"),
+    BOX_UPDATE("BOX_UPDATE", "BOX", "Edit branch boxes and their stock moves, their documents and comments"),
+    BOX_DELETE("BOX_DELETE", "BOX", "Delete branch boxes and their stock moves"),
+
+    // CAREER
+    CAREER_VIEW("CAREER_VIEW", "CAREER", "View job openings, applicants and resumes"),
+    CAREER_CREATE("CAREER_CREATE", "CAREER", "Create job openings"),
+    CAREER_UPDATE("CAREER_UPDATE", "CAREER", "Edit job openings"),
+    CAREER_DELETE("CAREER_DELETE", "CAREER", "Delete job openings and applications"),
+
+    // CMS
+    CMS_VIEW("CMS_VIEW", "CMS", "View website content (hero banners, media gallery, banner designs)"),
+    CMS_CREATE("CMS_CREATE", "CMS", "Add website content and upload pictures"),
+    CMS_UPDATE("CMS_UPDATE", "CMS", "Edit and reorder website content"),
+    CMS_DELETE("CMS_DELETE", "CMS", "Delete website content"),
+
+    // AUDIT
+    AUDIT_VIEW("AUDIT_VIEW", "AUDIT", "View the audit log of admin changes"),
+    DATA_BACKUP("DATA_BACKUP", "AUDIT", "Back up and download module data old app versions kept in a browser"),
+
+    // COUPON
+    COUPON_VIEW("COUPON_VIEW", "COUPON", "View coupons"),
+    COUPON_CREATE("COUPON_CREATE", "COUPON", "Create coupons"),
+    COUPON_UPDATE("COUPON_UPDATE", "COUPON", "Edit coupons"),
+    COUPON_DELETE("COUPON_DELETE", "COUPON", "Delete coupons"),
+    // PLM-GEN-ANCHOR
 
     // WEBSITE CHAT
     CHAT_READ("CHAT_READ", "CHAT", "View website chats"),

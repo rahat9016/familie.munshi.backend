@@ -44,6 +44,7 @@ public class UserService {
     private final UserPlatformRoleRepository userPlatformRoleRepository;
     private final BranchRepository branchRepository;
     private final UserBranchRoleRepository userBranchRoleRepository;
+    private final UserBranchRepository userBranchRepository;
     private final RoleService roleService;
     private final NotificationService notificationService;
 
@@ -212,6 +213,15 @@ public class UserService {
                         "Cannot assign a role to an inactive branch"
                 );
             }
+
+            // A branch role needs a branch membership: PermissionAuthorizationService
+            // checks it, and the database enforces it since V41.
+            userBranchRepository.saveAndFlush(
+                    UserBranchDao.builder()
+                            .user(savedUser)
+                            .branch(branch)
+                            .build()
+            );
 
             UserBranchRoleDao assignment =
                     UserBranchRoleDao.builder()

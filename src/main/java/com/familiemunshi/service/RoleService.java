@@ -289,7 +289,7 @@ public class RoleService {
     }
 
     public RolePermissions getRolePermissions(UUID roleId) {
-        RoleDao roleDao = roleRepository.findById(roleId)
+        RoleDao roleDao = roleRepository.findWithPermissionsById(roleId)
                 .orElseThrow(() -> new RoleNotFoundException(roleId));
 
         Set<String> permissionCodes = roleDao.getPermissions()

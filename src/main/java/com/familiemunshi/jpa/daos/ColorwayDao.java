@@ -89,6 +89,11 @@ public class ColorwayDao {
     @OneToMany(mappedBy = "colorway", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ColorwayImageDao> images = new ArrayList<>();
 
+    /** Grid order (ascending); new colorways go first. */
+    @Column(nullable = false)
+    @Builder.Default
+    private int position = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();

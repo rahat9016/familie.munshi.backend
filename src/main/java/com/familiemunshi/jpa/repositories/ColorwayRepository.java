@@ -25,6 +25,9 @@ public interface ColorwayRepository extends JpaRepository<ColorwayDao, UUID> {
 
     boolean existsByCode(String code);
 
+    @Query("SELECT COALESCE(MIN(c.position), 0) FROM ColorwayDao c")
+    int minPosition();
+
     @Query(
             value = "SELECT c FROM ColorwayDao c " + FILTER_WHERE,
             countQuery = "SELECT COUNT(c) FROM ColorwayDao c " + FILTER_WHERE

@@ -373,3 +373,65 @@ Without `FLYWAY_USER`, Flyway uses the application credentials as before.
 
 Each audit migration ends with a commented manual rollback; prefer restoring the
 backup if a data backfill (V38 box codes, V42 dates, V44 currency codes) went wrong.
+
+## E-mail (Microsoft 365)
+
+The app sends mail through Microsoft Graph (`POST /users/{from}/sendMail`) with
+an app-only token. SMTP AUTH is not used: Microsoft is retiring it for
+Exchange Online. With `MAIL_PROVIDER=none` (the default, and in tests) mails
+are only logged, with masked recipients and no body.
+
+Code: `EmailService.sendAsync(EmailMessage)` never blocks or throws. Inside a
+transaction it waits for the commit, then delivers on a virtual thread with up
+to 3 attempts on throttling (429), 5xx and network errors.
+
+### 1. Mailbox
+
+In the Microsoft 365 admin center, add the domain `familiemunshi.de` and
+create the sending mailbox, e.g. `noreply@familiemunshi.de` (a shared mailbox
+needs no licence).
+
+### 2. DNS at Namecheap (Domain List → Manage → Advanced DNS)
+
+Use the exact values the Microsoft 365 domain wizard shows. Typically:
+
+| Type | Host | Value |
+|---|---|---|
+| TXT | `@` | `MS=ms…` (domain verification) |
+| MX | `@` | `familiemunshi-de.mail.protection.outlook.com`, priority 0 |
+| TXT | `@` | `v=spf1 include:spf.protection.outlook.com -all` |
+| CNAME | `autodiscover` | `autodiscover.outlook.com` |
+| CNAME | `selector1._domainkey` | value from Defender → Email authentication → DKIM |
+| CNAME | `selector2._domainkey` | value from the same page |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@familiemunshi.de` |
+
+Only one SPF record per host: if another service also sends for the domain,
+merge its `include:` into the same record. Set Namecheap "Mail Settings" to
+Custom MX, then enable DKIM in Defender once the CNAMEs resolve. Move DMARC to
+`p=quarantine` after the reports look clean.
+
+### 3. Entra ID app
+
+1. Entra admin center → App registrations → New registration (single tenant).
+2. Certificates & secrets → New client secret. Store it only in the server
+   environment; note its expiry date and rotate it before then.
+3. API permissions → Microsoft Graph → **Application** → `Mail.Send` →
+   Grant admin consent.
+4. Restrict the app to the sender mailbox. Without this, `Mail.Send` lets the
+   app send as any mailbox in the tenant. In Exchange Online PowerShell, use
+   RBAC for Applications with a management scope limited to that mailbox
+   (`New-ManagementScope`, `New-ManagementRoleAssignment -Role "Application
+   Mail.Send"`), then remove the tenant-wide Entra `Mail.Send` grant.
+
+### 4. Environment
+
+```
+MAIL_PROVIDER=microsoft
+MAIL_FROM=noreply@familiemunshi.de
+MS_GRAPH_TENANT_ID=<directory (tenant) id>
+MS_GRAPH_CLIENT_ID=<application (client) id>
+MS_GRAPH_CLIENT_SECRET=<client secret value>
+```
+
+The app refuses to start with `MAIL_PROVIDER=microsoft` if any of these is
+missing.

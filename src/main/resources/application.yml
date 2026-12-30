@@ -62,6 +62,17 @@ google:
   # empty disables Google sign-in.
   client-id: ${GOOGLE_CLIENT_ID:}
 
+mail:
+  # none = log only (default); microsoft = Microsoft Graph sendMail (Entra ID app).
+  provider: ${MAIL_PROVIDER:none}
+  # Mailbox the app sends as, e.g. noreply@familiemunshi.de.
+  from: ${MAIL_FROM:}
+  microsoft:
+    tenant-id: ${MS_GRAPH_TENANT_ID:}
+    client-id: ${MS_GRAPH_CLIENT_ID:}
+    client-secret: ${MS_GRAPH_CLIENT_SECRET:}
+    save-to-sent-items: ${MS_GRAPH_SAVE_TO_SENT_ITEMS:false}
+
 rate-limit:
   # Per client IP, fixed one-minute windows, on the public write endpoints.
   enabled: ${RATE_LIMIT_ENABLED:true}
